@@ -739,3 +739,7 @@
 @media (hover: none) {
   .glow-card::before, .glow-card::after { display: none; }
 }
+
+/* Light theme keeps the portrait's original colours; duotone is dark-only. */
+:root[data-theme='light'] .duotone img { filter: none; }
+:root[data-theme='light'] .duotone::after { display: none; }
