@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { canTrackPointer } from '@/lib/pointer';
+import { prefersReducedMotion } from '@/lib/pointer';
 
 const GLYPHS = '!<>-_\\/[]{}=+*^?#01';
 
@@ -19,7 +19,7 @@ export default function DecryptName({ text }: { text: string }) {
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
   const run = () => {
-    if (!canTrackPointer()) return;
+    if (prefersReducedMotion()) return;
     cancelAnimationFrame(raf.current);
     let frame = 0;
     const step = () => {

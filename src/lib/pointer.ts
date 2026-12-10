@@ -1,14 +1,21 @@
 /**
- * Pointer-reactive effects (hero spotlight, portrait tilt, card glow, name
- * decrypt) are enhancement only. They run for a real mouse and nobody else:
- * touch has no hover position to follow, and `prefers-reduced-motion` means
- * the reader asked for the page to hold still. Evaluated at call time so a
- * system setting change is honoured without a reload.
+ * Pointer-reactive effects are enhancement only, and two checks gate them.
+ *
+ * - Callers already require `event.pointerType === 'mouse'`, which is the
+ *   reliable "a real cursor exists" test. The `(hover: hover) and
+ *   (pointer: fine)` media query this file used to add on top is dropped: it
+ *   reports the *primary* input, so touch-capable laptops and some Windows
+ *   setups failed it and got no effects at all.
+ * - `prefers-reduced-motion` is split by what the effect does. Light that
+ *   follows the cursor (spotlight, card glow) is not motion, so it stays.
+ *   Anything that moves or rewrites the page (tilt, decrypt) honours it.
+ *
+ * Evaluated at call time so a system setting change applies without a reload.
  */
-export function canTrackPointer(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+export function prefersReducedMotion(): boolean {
   return (
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 }
