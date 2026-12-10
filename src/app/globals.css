@@ -646,7 +646,7 @@
 }
 
 /* ============================================================
-   Pointer-reactive hero (HeroStage, TiltCard, GlowLink, portrait duotone)
+   Pointer-reactive hero (HeroStage, TiltCard, GlowLink)
    Everything here is inert until a real mouse moves; touch and
    reduced-motion readers get the static page.
    ============================================================ */
@@ -698,19 +698,6 @@
 }
 .tilt[data-live='true'] .tilt-glare { opacity: 1; }
 
-/* Crimson duotone: the portrait is a warm tan illustration on a cold crimson
-   page. Greyscale it, then multiply a red-to-black gradient over it. */
-.duotone { position: relative; isolation: isolate; }
-.duotone img { filter: grayscale(1) contrast(1.15) brightness(0.9); }
-.duotone::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(135deg, #ff2d4b 0%, #4a0a17 55%, #14060a 100%);
-  mix-blend-mode: multiply;
-}
-
 /* Network cards: border ring + fill follow the cursor. The panel's
    backdrop-filter makes it a stacking context, so z-index:-1 keeps the
    glow behind the card's text. */
@@ -739,7 +726,3 @@
 @media (hover: none) {
   .glow-card::before, .glow-card::after { display: none; }
 }
-
-/* Light theme keeps the portrait's original colours; duotone is dark-only. */
-:root[data-theme='light'] .duotone img { filter: none; }
-:root[data-theme='light'] .duotone::after { display: none; }
