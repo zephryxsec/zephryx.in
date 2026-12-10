@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { canTrackPointer } from '@/lib/pointer';
+import { prefersReducedMotion } from '@/lib/pointer';
 
 /**
  * Tilts its child toward the cursor and exposes the pointer as CSS variables
@@ -20,7 +20,7 @@ export default function TiltCard({ children, className }: { children: ReactNode;
 
     const clamp = (n: number) => Math.max(-1, Math.min(1, n));
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse' || !canTrackPointer()) return;
+      if (e.pointerType !== 'mouse' || prefersReducedMotion()) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const r = el.getBoundingClientRect();

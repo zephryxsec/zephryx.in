@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useRef, type ReactNode } from 'react';
-import { canTrackPointer } from '@/lib/pointer';
 
 /**
  * Hero <section> with a cursor spotlight: a red glow under the pointer, and the
@@ -15,7 +14,7 @@ export default function HeroStage({ children, className }: { children: ReactNode
   const frame = useRef(0);
 
   const onMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse' || !canTrackPointer()) return;
+    if (e.pointerType !== 'mouse') return;
     const el = ref.current;
     if (!el) return;
     const { clientX, clientY } = e;
