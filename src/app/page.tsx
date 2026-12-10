@@ -214,7 +214,7 @@ export default function HomePage() {
                     </span>
                   </div>
 
-                  <div className="duotone relative">
+                  <div className="relative">
                     <picture>
                       <source media="(min-width: 1024px)" srcSet="/whoami/operator.webp" />
                       {/* 1x1 transparent GIF: what a phone "loads" instead of the portrait. */}
