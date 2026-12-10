@@ -644,3 +644,98 @@
   border-left-color: #c01030;
   background: rgba(192, 16, 48, 0.045);
 }
+
+/* ============================================================
+   Pointer-reactive hero (HeroStage, TiltCard, GlowLink, portrait duotone)
+   Everything here is inert until a real mouse moves; touch and
+   reduced-motion readers get the static page.
+   ============================================================ */
+
+.hero-fx { --mx: 50%; --my: 40%; }
+
+.hero-fx__glow,
+.hero-fx__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.hero-fx__glow {
+  background: radial-gradient(circle 340px at var(--mx) var(--my), rgba(255, 45, 75, 0.15), transparent 70%);
+}
+/* The same grid as the backdrop, much brighter, revealed only inside a circle. */
+.hero-fx__grid {
+  background-image:
+    linear-gradient(rgba(255, 45, 75, 0.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 45, 75, 0.5) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(circle 200px at var(--mx) var(--my), #000, transparent);
+  mask-image: radial-gradient(circle 200px at var(--mx) var(--my), #000, transparent);
+}
+.hero-fx[data-active='true'] .hero-fx__glow,
+.hero-fx[data-active='true'] .hero-fx__grid { opacity: 1; }
+/* On the light theme a bright red grid over white reads as noise; keep it faint. */
+:root[data-theme='light'] .hero-fx__grid { opacity: 0 !important; }
+:root[data-theme='light'] .hero-fx__glow { opacity: 0.6 !important; }
+
+/* Portrait tilt: JS only writes --tx/--ty/--gx/--gy; transforms live here. */
+.tilt { --tx: 0; --ty: 0; --gx: 50%; --gy: 30%; }
+.tilt[data-live='true'] {
+  transform: perspective(900px) rotateY(calc(var(--tx) * 9deg)) rotateX(calc(var(--ty) * -9deg));
+  transition: transform 0.15s ease-out;
+  will-change: transform;
+}
+.tilt:not([data-live='true']) { transition: transform 0.5s ease-out; }
+.tilt-bloom { transform: translate(calc(var(--tx) * -22px), calc(var(--ty) * -22px)); transition: transform 0.15s ease-out; }
+.tilt-bracket { transform: translate(calc(var(--tx) * var(--bx, 1) * 8px), calc(var(--ty) * var(--by, 1) * 8px)); transition: transform 0.15s ease-out; }
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(circle 220px at var(--gx) var(--gy), rgba(255, 255, 255, 0.12), transparent 70%);
+}
+.tilt[data-live='true'] .tilt-glare { opacity: 1; }
+
+/* Crimson duotone: the portrait is a warm tan illustration on a cold crimson
+   page. Greyscale it, then multiply a red-to-black gradient over it. */
+.duotone { position: relative; isolation: isolate; }
+.duotone img { filter: grayscale(1) contrast(1.15) brightness(0.9); }
+.duotone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, #ff2d4b 0%, #4a0a17 55%, #14060a 100%);
+  mix-blend-mode: multiply;
+}
+
+/* Network cards: border ring + fill follow the cursor. The panel's
+   backdrop-filter makes it a stacking context, so z-index:-1 keeps the
+   glow behind the card's text. */
+.glow-card::before,
+.glow-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.glow-card::before {
+  z-index: -1;
+  background: radial-gradient(circle 200px at var(--cx, 50%) var(--cy, 50%), rgba(255, 45, 75, 0.16), transparent 70%);
+}
+.glow-card::after {
+  padding: 1px;
+  background: radial-gradient(circle 180px at var(--cx, 50%) var(--cy, 50%), #ff2d4b, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.glow-card:hover::before,
+.glow-card:hover::after { opacity: 1; }
+@media (hover: none) {
+  .glow-card::before, .glow-card::after { display: none; }
+}
