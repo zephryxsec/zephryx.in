@@ -646,7 +646,7 @@
 }
 
 /* ============================================================
-   Pointer-reactive hero (HeroStage, TiltCard, GlowLink)
+   Pointer-reactive hero (HeroStage, GlowLink)
    Everything here is inert until a real mouse moves; touch and
    reduced-motion readers get the static page.
    ============================================================ */
@@ -677,26 +677,6 @@
 /* On the light theme a bright red grid over white reads as noise; keep it faint. */
 :root[data-theme='light'] .hero-fx__grid { opacity: 0 !important; }
 :root[data-theme='light'] .hero-fx__glow { opacity: 0.6 !important; }
-
-/* Portrait tilt: JS only writes --tx/--ty/--gx/--gy; transforms live here. */
-.tilt { --tx: 0; --ty: 0; --gx: 50%; --gy: 30%; }
-.tilt[data-live='true'] {
-  transform: perspective(900px) rotateY(calc(var(--tx) * 9deg)) rotateX(calc(var(--ty) * -9deg));
-  transition: transform 0.15s ease-out;
-  will-change: transform;
-}
-.tilt:not([data-live='true']) { transition: transform 0.5s ease-out; }
-.tilt-bloom { transform: translate(calc(var(--tx) * -22px), calc(var(--ty) * -22px)); transition: transform 0.15s ease-out; }
-.tilt-bracket { transform: translate(calc(var(--tx) * var(--bx, 1) * 8px), calc(var(--ty) * var(--by, 1) * 8px)); transition: transform 0.15s ease-out; }
-.tilt-glare {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  background: radial-gradient(circle 220px at var(--gx) var(--gy), rgba(255, 255, 255, 0.12), transparent 70%);
-}
-.tilt[data-live='true'] .tilt-glare { opacity: 1; }
 
 /* Network cards: border ring + fill follow the cursor. The panel's
    backdrop-filter makes it a stacking context, so z-index:-1 keeps the

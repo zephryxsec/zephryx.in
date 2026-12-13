@@ -8,7 +8,7 @@
  *   setups failed it and got no effects at all.
  * - `prefers-reduced-motion` is split by what the effect does. Light that
  *   follows the cursor (spotlight, card glow) is not motion, so it stays.
- *   Anything that moves or rewrites the page (tilt, decrypt) honours it.
+ *   Anything that moves or rewrites the page (decrypt) honours it.
  *
  * Evaluated at call time so a system setting change applies without a reload.
  */
