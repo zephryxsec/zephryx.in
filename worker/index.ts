@@ -114,13 +114,38 @@ const MOVED_PREFIXES: ReadonlyArray<{ prefix: string; host: string }> = [
   { prefix: '/feed.xml', host: 'https://writeups.zephryx.in' },
 ];
 
+/**
+ * public/_headers only reaches responses served from ASSETS. Responses this
+ * Worker builds itself (redirects and /api/* JSON) need the same baseline set
+ * explicitly, otherwise they go out with no HSTS, CSP or framing protection.
+ * None of these responses render HTML, so the CSP can be fully locked down.
+ */
+const SECURITY_HEADERS: Readonly<Record<string, string>> = {
+  'strict-transport-security': 'max-age=63072000; includeSubDomains; preload',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'content-security-policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+  'cross-origin-resource-policy': 'same-origin',
+};
+
+const redirect = (location: string): Response =>
+  new Response(null, {
+    status: 301,
+    headers: {
+      ...SECURITY_HEADERS,
+      location,
+      'cache-control': 'public, max-age=3600',
+    },
+  });
+
 const json = (data: unknown, status = 200): Response =>
   new Response(JSON.stringify(data), {
     status,
     headers: {
+      ...SECURITY_HEADERS,
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
     },
   });
 
@@ -150,10 +175,7 @@ export default {
       // Keep the query string: campaign tags and the like should survive the move.
       const target = new URL(moved, url.origin);
       target.search = url.search;
-      return new Response(null, {
-        status: 301,
-        headers: { location: target.toString(), 'cache-control': 'public, max-age=3600' },
-      });
+      return redirect(target.toString());
     }
 
     // Checked after the exact-match table so a specific rename always wins over
@@ -164,10 +186,7 @@ export default {
     if (movedTree) {
       const target = new URL(url.pathname, movedTree.host);
       target.search = url.search;
-      return new Response(null, {
-        status: 301,
-        headers: { location: target.toString(), 'cache-control': 'public, max-age=3600' },
-      });
+      return redirect(target.toString());
     }
 
     if (env.MAINTENANCE === 'on') {
