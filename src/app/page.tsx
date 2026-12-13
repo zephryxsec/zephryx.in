@@ -3,7 +3,6 @@ import TypeCycle from '@/components/TypeCycle';
 import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
 import HeroStage from '@/components/HeroStage';
-import TiltCard from '@/components/TiltCard';
 import GlowLink from '@/components/GlowLink';
 import DecryptName from '@/components/DecryptName';
 import { publicToolCount } from '@/lib/arsenal';
@@ -182,25 +181,24 @@ export default function HomePage() {
               the column is display:none and the <picture> below never fetches
               the file. The portrait lives on /whoami/ for phones. */}
           <div className="anim-rise hidden justify-center lg:flex lg:justify-end lg:pr-6" style={{ animationDelay: '0.15s' }}>
-            <TiltCard className="w-[26rem]">
+            <div className="w-[26rem]">
               <figure className="relative m-0 w-full p-3">
                 {/* red bloom behind the card */}
                 <div
-                  className="tilt-bloom pointer-events-none absolute -inset-8 -z-10 opacity-60"
+                  className="pointer-events-none absolute -inset-8 -z-10 opacity-60"
                   style={{ background: 'radial-gradient(closest-side, rgba(255,45,75,0.22), transparent 75%)' }}
                   aria-hidden
                 />
                 {/* HUD corner brackets */}
                 {[
-                  { pos: 'left-0 top-0 border-l-2 border-t-2', bx: 1, by: 1 },
-                  { pos: 'right-0 top-0 border-r-2 border-t-2', bx: -1, by: 1 },
-                  { pos: 'bottom-0 left-0 border-b-2 border-l-2', bx: 1, by: -1 },
-                  { pos: 'bottom-0 right-0 border-b-2 border-r-2', bx: -1, by: -1 },
-                ].map(({ pos, bx, by }) => (
+                  { pos: 'left-0 top-0 border-l-2 border-t-2' },
+                  { pos: 'right-0 top-0 border-r-2 border-t-2' },
+                  { pos: 'bottom-0 left-0 border-b-2 border-l-2' },
+                  { pos: 'bottom-0 right-0 border-b-2 border-r-2' },
+                ].map(({ pos }) => (
                   <span
                     key={pos}
-                    className={`tilt-bracket pointer-events-none absolute h-5 w-5 border-red-blood/80 ${pos}`}
-                    style={{ '--bx': bx, '--by': by } as React.CSSProperties}
+                    className={`pointer-events-none absolute h-5 w-5 border-red-blood/80 ${pos}`}
                     aria-hidden
                   />
                 ))}
@@ -231,7 +229,6 @@ export default function HomePage() {
                       className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1/3 bg-gradient-to-t from-void/90 to-transparent"
                       aria-hidden
                     />
-                    <div className="tilt-glare z-10" aria-hidden />
                   </div>
 
                   <figcaption className="flex items-center justify-between border-t border-line-hot bg-void/80 px-3 py-2.5 font-mono text-[11px]">
@@ -243,7 +240,7 @@ export default function HomePage() {
                   </figcaption>
                 </div>
               </figure>
-            </TiltCard>
+            </div>
           </div>
         </div>
 
