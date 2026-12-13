@@ -107,12 +107,43 @@ const REDIRECTS: ReadonlyMap<string, string> = new Map([
  * quiet.
  */
 const MOVED_PREFIXES: ReadonlyArray<{ prefix: string; host: string }> = [
+  // Cheatsheets went to the academy on 27 Aug without a redirect, so the index
+  // and every PDF 404'd here. The academy serves them at the same paths.
+  { prefix: '/cheatsheets', host: 'https://academy.zephryx.in' },
   { prefix: '/writeups', host: 'https://writeups.zephryx.in' },
   { prefix: '/detections', host: 'https://writeups.zephryx.in' },
   { prefix: '/matrix', host: 'https://writeups.zephryx.in' },
   { prefix: '/search', host: 'https://writeups.zephryx.in' },
   { prefix: '/feed.xml', host: 'https://writeups.zephryx.in' },
 ];
+
+/**
+ * Placeholder writeups and detections deleted on 20 Aug, before the corpus
+ * moved. They exist on no host, so forwarding them to writeups.zephryx.in only
+ * chained a 301 into a 404. Answering 410 Gone here, in one hop, tells search
+ * engines they are gone for good and drops them from the index faster.
+ *
+ * Checked before MOVED_PREFIXES, which would otherwise catch them. Only ever
+ * add slugs that are retired everywhere — never one that still lives on the
+ * writeups site.
+ */
+const GONE: ReadonlySet<string> = new Set([
+  '/writeups/breaching-the-forest-adcs-esc8',
+  '/writeups/edr-evasion-indirect-syscalls',
+  '/writeups/htb-blackfield-ctf-writeup',
+  '/writeups/hunting-cobalt-strike-jarm-and-sleep',
+  '/writeups/kerberoasting-to-domain-admin',
+  '/writeups/phishing-that-lands-pretext-over-payload',
+  '/detections/adcs-esc8-web-enrollment-relay',
+  '/detections/as-rep-roasting-preauth-disabled',
+  '/detections/cobalt-strike-beacon-jitter-and-pipes',
+  '/detections/dcsync-directory-replication-abuse',
+  '/detections/indirect-syscall-unbacked-callstack',
+  '/detections/kerberoasting-rc4-service-tickets',
+  '/detections/lsass-handle-access-credential-dumping',
+  '/detections/office-child-process-script-interpreter',
+  '/detections/smb-admin-share-remote-execution',
+]);
 
 /**
  * public/_headers only reaches responses served from ASSETS. Responses this
@@ -176,6 +207,15 @@ export default {
       const target = new URL(moved, url.origin);
       target.search = url.search;
       return redirect(target.toString());
+    }
+
+    if (GONE.has(url.pathname.replace(/\/+$/, ''))) {
+      // Serve the normal 404 page (and the headers _headers gives it) as a 410.
+      // The path is not in the build, so ASSETS answers with out/404.html.
+      const page = await env.ASSETS.fetch(new URL(url.pathname, url.origin));
+      const headers = new Headers(page.headers);
+      headers.set('cache-control', 'public, max-age=3600');
+      return new Response(page.body, { status: 410, headers });
     }
 
     // Checked after the exact-match table so a specific rename always wins over
