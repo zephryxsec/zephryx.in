@@ -51,7 +51,7 @@ const NETWORK_STRIP = [
     tag: '02',
     label: 'Education',
     title: 'Academy',
-    body: 'Hands-on offensive security tracks and free cheatsheets for the tools that show up in almost every engagement.',
+    body: 'Written guides and free cheatsheets for the tools and attack paths that show up in almost every engagement.',
     href: 'https://academy.zephryx.in/',
     host: 'academy.zephryx.in',
   },

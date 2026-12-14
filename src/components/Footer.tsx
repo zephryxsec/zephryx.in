@@ -26,7 +26,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
-        <div className="grid gap-10 md:grid-cols-[1.3fr_0.7fr_1.2fr]">
+        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.3fr_0.7fr_0.9fr_0.7fr]">
           <div>
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 items-center justify-center border border-red-deep/60 bg-red-ash/20 font-mono text-[13px] font-bold text-red-blood">
@@ -68,12 +68,52 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              {FOOTER_LINKS.map((item) => (
+                <li key={item.href}>
+                  {item.external || item.asset ? (
+                    <a
+                      href={item.href}
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noopener noreferrer' : undefined}
+                      className="font-mono text-sm text-ink-dim transition-colors hover:text-red-blood"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="font-mono text-sm text-ink-dim transition-colors hover:text-red-blood"
+                    >
+                      {item.label}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="The Zephryx network">
+            <h3 className="mb-4 font-mono text-[11px] tracking-[0.3em] text-ink-faint">NETWORK</h3>
+            <ul className="space-y-3.5">
+              {NETWORK.map((site) => (
+                <li key={site.href}>
+                  <a href={site.href} target="_blank" rel="noopener noreferrer external" className="group block">
+                    <span className="flex items-center gap-1.5 font-mono text-sm text-ink-dim transition-colors group-hover:text-red-blood">
+                      {site.host}
+                      <span className="text-[10px] text-ink-faint" aria-hidden>
+                        ↗
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-ink-faint">{site.blurb}</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
 
           <div>
             <h3 className="mb-4 font-mono text-[11px] tracking-[0.3em] text-ink-faint">CHANNELS</h3>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
+            <ul className="space-y-2.5">
               {SOCIALS.map((s) => (
                 <li key={s.id}>
                   <a
@@ -93,56 +133,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* The sibling sites as one line. The homepage already carries the full
-            cards; repeating them here only made the footer taller. */}
-        <nav
-          aria-label="The Zephryx network"
-          className="mt-12 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-line/60 pt-6 font-mono text-[12px]"
-        >
-          <span className="text-[11px] tracking-[0.3em] text-ink-faint">NETWORK</span>
-          {NETWORK.map((site) => (
-            <a
-              key={site.href}
-              href={site.href}
-              target="_blank"
-              rel="noopener noreferrer external"
-              title={site.blurb}
-              className="group inline-flex items-center gap-1.5 text-ink-dim transition-colors hover:text-red-blood"
-            >
-              {site.host}
-              <span className="text-[10px] text-ink-faint transition-colors group-hover:text-red-blood" aria-hidden>
-                ↗
-              </span>
-              <span className="sr-only">— {site.label}, leaves zephryx.in, opens in a new tab</span>
-            </a>
-          ))}
-        </nav>
-
-        <ul className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line/60 pt-6">
-          {FOOTER_LINKS.map((item) => {
-            const className =
-              'font-mono text-[12px] text-ink-faint transition-colors hover:text-red-blood';
-            return (
-              <li key={item.href}>
-                {item.external ? (
-                  <a href={item.href} target="_blank" rel="noopener noreferrer" className={className}>
-                    {item.label}
-                  </a>
-                ) : item.asset ? (
-                  <a href={item.href} className={className}>
-                    {item.label}
-                  </a>
-                ) : (
-                  <Link href={item.href} className={className}>
-                    {item.label}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="mt-8 flex flex-col gap-3 border-t border-line/60 pt-6 font-mono text-[11px] text-ink-faint sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-line/60 pt-6 font-mono text-[11px] text-ink-faint sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {SITE.name}. All findings responsibly disclosed.
           </p>
