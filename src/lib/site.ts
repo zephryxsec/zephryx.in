@@ -164,7 +164,7 @@ export const MAILBOXES: MailBox[] = [
     pgp: false,
   },
   {
-    address: 'security@zephryx.in',
+    address: 'services@zephryx.in',
     purpose: 'Disclosure',
     detail: "Found something? This is the address. Please encrypt anything sensitive before you send it.",
     pgp: true,
@@ -176,6 +176,15 @@ export const MAILBOXES: MailBox[] = [
     pgp: false,
   },
 ];
+
+/**
+ * Where vulnerability reports go. Read from MAILBOXES so the security page, the
+ * handshake page and security.txt's text all name one address.
+ * (public/.well-known/security.txt is a static file and has to be kept in step by hand.)
+ */
+const disclosure = MAILBOXES.find((m) => m.purpose === 'Disclosure');
+if (!disclosure) throw new Error('MAILBOXES has no Disclosure entry');
+export const DISCLOSURE_ADDRESS: string = disclosure.address;
 
 /**
  * Primary navigation.

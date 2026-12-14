@@ -59,7 +59,7 @@ const NETWORK_STRIP = [
     tag: '03',
     label: 'Commercial',
     title: 'Services',
-    body: 'Penetration testing for startups and growing businesses — web, network, cloud, Active Directory.',
+    body: 'Penetration testing for startups and growing businesses — web and API, external network, Active Directory, detection review.',
     href: 'https://security.zephryx.in/services/',
     host: 'security.zephryx.in',
   },

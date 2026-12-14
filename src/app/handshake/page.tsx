@@ -3,7 +3,7 @@ import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
 import ContactForm from '@/components/ContactForm';
 import CopyValue from '@/components/CopyValue';
-import { MAILBOXES, SITE, SOCIALS } from '@/lib/site';
+import { DISCLOSURE_ADDRESS, MAILBOXES, SITE, SOCIALS } from '@/lib/site';
 import { buildMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = buildMetadata({
@@ -153,7 +153,7 @@ export default function ContactPage() {
                 <p className="mt-5 border-t border-line/60 pt-4 font-mono text-[11px] leading-relaxed text-ink-faint">
                   <span className="text-red-blood/70">#</span> ask and I&apos;ll send my PGP
                   fingerprint for{' '}
-                  <span className="text-red-blood/80">security@{SITE.domain}</span>.
+                  <span className="text-red-blood/80">{DISCLOSURE_ADDRESS}</span>.
                 </p>
               </div>
 
@@ -180,7 +180,7 @@ export default function ContactPage() {
                 <p className="mt-3 text-[13px] leading-relaxed text-ink-dim">
                   If you found something wrong with my actual site or infra, I&apos;d genuinely
                   rather know — email{' '}
-                  <span className="font-mono text-red-blood/80">security@{SITE.domain}</span> and
+                  <span className="font-mono text-red-blood/80">{DISCLOSURE_ADDRESS}</span> and
                   I&apos;ll deal with it, no legal threats, I promise.
                 </p>
               </div>

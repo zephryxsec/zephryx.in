@@ -3,7 +3,7 @@ import Link from 'next/link';
 import CopyValue from '@/components/CopyValue';
 import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
-import { SITE } from '@/lib/site';
+import { SITE, DISCLOSURE_ADDRESS } from '@/lib/site';
 import { buildMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = buildMetadata({
@@ -22,7 +22,7 @@ const IN_SCOPE = [
 
 const OUT_OF_SCOPE = [
   'Denial of service, volumetric testing, or anything that degrades availability',
-  'Social engineering of me, my employer, or anyone hosting infrastructure for me',
+  'Social engineering of me or anyone hosting infrastructure for me',
   'Physical attacks, or access to accounts you do not own',
   'Missing security headers with no demonstrated impact',
   'Reports generated wholesale by a scanner with no validation',
@@ -33,7 +33,7 @@ const PROCESS: ReadonlyArray<[string, string, string]> = [
   [
     '01',
     'Report',
-    'Mail security@zephryx.in with reproduction steps, affected URL or version, and the impact you can demonstrate. A proof of concept beats a paragraph of theory.',
+    `Mail ${DISCLOSURE_ADDRESS} with reproduction steps, affected URL or version, and the impact you can demonstrate. A proof of concept beats a paragraph of theory.`,
   ],
   [
     '02',
@@ -111,13 +111,13 @@ export default function SecurityPage() {
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <a
-                  href="mailto:security@zephryx.in"
+                  href={`mailto:${DISCLOSURE_ADDRESS}`}
                   className="font-mono text-xl text-red-blood transition-colors hover:text-red-core"
                 >
-                  security@{SITE.domain}
+                  {DISCLOSURE_ADDRESS}
                 </a>
                 {/* mailto: is useless to anyone on webmail — let them take the address */}
-                <CopyValue value={`security@${SITE.domain}`} label="the security address" />
+                <CopyValue value={DISCLOSURE_ADDRESS} label="the security address" />
               </div>
               <p className="mt-3 font-mono text-[12px] leading-relaxed text-ink-faint">
                 Acknowledgement within 72 hours · triage within 7 days · encrypt anything
@@ -228,7 +228,7 @@ export default function SecurityPage() {
         <Reveal>
           <p className="mt-6 font-mono text-[12px] leading-relaxed text-ink-faint">
             This authorisation covers infrastructure I control. It cannot and does not
-            extend to my employer, my clients, or any third party — testing those without
+            extend to my clients or any third party — testing those without
             their own written authorisation is on you, and it is the one thing I will not
             defend.
           </p>
@@ -248,10 +248,10 @@ export default function SecurityPage() {
             </div>
             <div className="flex flex-wrap gap-3">
               <a
-                href="mailto:security@zephryx.in"
+                href={`mailto:${DISCLOSURE_ADDRESS}`}
                 className="clip-tab border border-red-deep bg-red-core px-6 py-3 font-mono text-sm text-void transition-all hover:shadow-[0_0_30px_-4px_rgba(255,45,75,0.8)]"
               >
-                security@{SITE.domain}
+                {DISCLOSURE_ADDRESS}
               </a>
               <Link
                 href="/handshake/"
