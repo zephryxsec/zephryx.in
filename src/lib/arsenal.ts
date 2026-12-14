@@ -4,7 +4,7 @@
 
 import { SOCIALS } from './site';
 
-const GITHUB = SOCIALS.find((s) => s.id === 'github')?.href ?? 'https://github.com/iamzephryx';
+const GITHUB = SOCIALS.find((s) => s.id === 'github')?.href ?? 'https://github.com/zephryxsec';
 
 export type ToolStatus = 'active' | 'maintained' | 'archived' | 'private';
 
