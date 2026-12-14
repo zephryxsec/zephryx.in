@@ -290,7 +290,7 @@ export const NETWORK = [
     href: 'https://academy.zephryx.in/',
     host: 'academy.zephryx.in',
     label: 'Training',
-    blurb: 'Hands-on offensive security tracks and free cheatsheets.',
+    blurb: 'Written guides and free cheatsheets.',
   },
   ...(SERVICES_OPEN
     ? [
