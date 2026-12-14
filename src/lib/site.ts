@@ -278,6 +278,13 @@ export const FOOTER_LINKS = [
  * `blurb` is what the site is *for*, in a few words. It exists because a bare
  * hostname makes a reader guess, and three hostnames off the same domain are
  * exactly the case where guessing goes wrong.
+ *
+ * Unlike `NAV`, this list is not gated by `SERVICES_OPEN`: the footer is a
+ * sitemap of the whole network, not an availability claim, and the other
+ * three sites (academy, writeups, security) already list each other
+ * unconditionally in their own footers. Gating it here just made this site's
+ * footer the one inconsistent one — the homepage's `NETWORK_STRIP` card for
+ * Services was never gated either.
  */
 export const NETWORK = [
   {
@@ -292,14 +299,10 @@ export const NETWORK = [
     label: 'Training',
     blurb: 'Written guides and free cheatsheets.',
   },
-  ...(SERVICES_OPEN
-    ? [
-        {
-          href: 'https://security.zephryx.in/',
-          host: 'security.zephryx.in',
-          label: 'Services',
-          blurb: 'Penetration testing for startups and growing businesses.',
-        },
-      ]
-    : []),
+  {
+    href: 'https://security.zephryx.in/',
+    host: 'security.zephryx.in',
+    label: 'Services',
+    blurb: 'Penetration testing for startups and growing businesses.',
+  },
 ] as const;
