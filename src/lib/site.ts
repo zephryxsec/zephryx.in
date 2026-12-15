@@ -248,7 +248,7 @@ export const NAV = [
   ...(SERVICES_OPEN
     ? [
         {
-          href: 'https://security.zephryx.in/',
+          href: 'https://services.zephryx.in/',
           label: 'Services',
           cmd: 'pentest',
           primary: true,
@@ -318,8 +318,8 @@ export const NETWORK = [
     blurb: 'Written guides and free cheatsheets.',
   },
   {
-    href: 'https://security.zephryx.in/',
-    host: 'security.zephryx.in',
+    href: 'https://services.zephryx.in/',
+    host: 'services.zephryx.in',
     label: 'Services',
     blurb: 'Penetration testing for startups and growing businesses.',
   },

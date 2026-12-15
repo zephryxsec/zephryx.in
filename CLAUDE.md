@@ -14,7 +14,7 @@ sibling sites rather than duplicating them.
 | **zephryx.in** (this repo) | Portfolio, tooling & CVEs, contact |
 | `zephryx-writeups` → writeups.zephryx.in | Writeups, Sigma detections, ATT&CK board, search |
 | `zephryx-academy` → academy.zephryx.in | Training & cheatsheets |
-| `Zephryx-Security` → security.zephryx.in | Penetration testing services |
+| `Zephryx-Security` → services.zephryx.in | Penetration testing services |
 
 Two migrations already happened, and both left the same rule behind: **don't
 resurrect the route here.**
