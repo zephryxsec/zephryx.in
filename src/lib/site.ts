@@ -173,7 +173,7 @@ export const MAILBOXES: MailBox[] = [
     pgp: false,
   },
   {
-    address: 'services@zephryx.in',
+    address: 'security@zephryx.in',
     purpose: 'Disclosure',
     detail: "Found something? This is the address. Please encrypt anything sensitive before you send it.",
     pgp: true,
@@ -248,7 +248,7 @@ export const NAV = [
   ...(SERVICES_OPEN
     ? [
         {
-          href: 'https://security.zephryx.in/',
+          href: 'https://services.zephryx.in/',
           label: 'Services',
           cmd: 'pentest',
           primary: true,
@@ -318,8 +318,8 @@ export const NETWORK = [
     blurb: 'Written guides and free cheatsheets.',
   },
   {
-    href: 'https://security.zephryx.in/',
-    host: 'security.zephryx.in',
+    href: 'https://services.zephryx.in/',
+    host: 'services.zephryx.in',
     label: 'Services',
     blurb: 'Penetration testing for startups and growing businesses.',
   },
