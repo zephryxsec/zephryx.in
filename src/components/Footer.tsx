@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import CopyValue from '@/components/CopyValue';
-import { FOOTER_LINKS, NAV, NETWORK, SITE, SOCIALS } from '@/lib/site';
+import { DISCLOSURE_ADDRESS, FOOTER_LINKS, NAV, NETWORK, SITE, SOCIALS } from '@/lib/site';
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -44,8 +44,8 @@ export default function Footer() {
             </p>
             <p className="mt-4 font-mono text-[11px] leading-relaxed text-ink-faint">
               PGP fingerprint available on request via{' '}
-              <span className="text-red-blood/80">security@{SITE.domain}</span>{' '}
-              <CopyValue value={`security@${SITE.domain}`} label="security email address" />
+              <span className="text-red-blood/80">{DISCLOSURE_ADDRESS}</span>{' '}
+              <CopyValue value={DISCLOSURE_ADDRESS} label="security email address" />
             </p>
           </div>
 
