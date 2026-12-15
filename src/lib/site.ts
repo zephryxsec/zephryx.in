@@ -173,7 +173,7 @@ export const MAILBOXES: MailBox[] = [
     pgp: false,
   },
   {
-    address: 'services@zephryx.in',
+    address: 'security@zephryx.in',
     purpose: 'Disclosure',
     detail: "Found something? This is the address. Please encrypt anything sensitive before you send it.",
     pgp: true,
