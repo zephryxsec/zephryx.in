@@ -33,8 +33,8 @@ export const SITE = {
    * above the craft. It is an employment fact, not the subject of this site,
    * so nothing here should read as though the SOC is what I mostly do.
    */
-  craft: 'Penetration Tester & Security Researcher',
-  role: 'Penetration Tester',
+  craft: 'Ethical Hacker & Penetration Tester',
+  role: 'Ethical Hacker & Penetration Tester',
   dayJob: 'SOC Analyst & Threat Hunter',
   subrole: 'Offensive Security Researcher',
   domain: 'zephryx.in',

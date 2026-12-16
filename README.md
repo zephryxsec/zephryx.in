@@ -1,7 +1,7 @@
 # zephryx.in
 
 This is my personal site — portfolio, research log, and a bit of a playground. I'm
-Zephryx: a penetration tester and security researcher — it started in 8th standard and
+Zephryx: an ethical hacker and penetration tester — it started in 8th standard and
 turned into the work — and this is where I write up the offensive research, CTF boxes,
 and detection rules I've built along the way.
 
