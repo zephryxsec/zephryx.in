@@ -14,7 +14,8 @@ export default function ErrorScreen({
   log,
   actions = [
     { href: '/', label: 'cd ~', primary: true },
-    { href: '/writeups/', label: './writeups' },
+    // Straight to the writeups host: /writeups/ here is only a redirect now.
+    { href: 'https://writeups.zephryx.in/writeups/', label: './writeups' },
   ],
 }: {
   code: string;
