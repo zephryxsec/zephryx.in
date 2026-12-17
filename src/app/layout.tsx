@@ -20,6 +20,7 @@ const personLd = {
   jobTitle: SITE.role,
   description: SITE.description,
   knowsAbout: [
+    'Ethical Hacking',
     'Penetration Testing',
     'Active Directory Security',
     'Adversary Emulation',
@@ -53,6 +54,9 @@ export const metadata: Metadata = {
   authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
   keywords: [
+    'Zephryx ethical hacker',
+    'ethical hacker',
+    'penetration tester',
     'penetration testing',
     'offensive security',
     'active directory attacks',

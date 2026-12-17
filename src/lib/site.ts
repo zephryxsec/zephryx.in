@@ -41,7 +41,7 @@ export const SITE = {
   url: 'https://zephryx.in',
   tagline: "I break into things for a living, and write up exactly how — dead ends included.",
   description:
-    "I'm Zephryx — a penetration tester and security researcher. This is where I post the research, the boxes I break, the Active Directory attack paths I chase, and the detection rules that come out of them.",
+    "I'm Zephryx — an ethical hacker and penetration tester. This is where I post the research, the boxes I break, the Active Directory attack paths I chase, and the detection rules that come out of them.",
   locale: 'en_IN',
 } as const;
 
