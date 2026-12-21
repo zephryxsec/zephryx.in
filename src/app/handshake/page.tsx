@@ -3,7 +3,7 @@ import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
 import ContactForm from '@/components/ContactForm';
 import CopyValue from '@/components/CopyValue';
-import { DISCLOSURE_ADDRESS, MAILBOXES, SITE, SOCIALS } from '@/lib/site';
+import { DISCLOSURE_ADDRESS, MAILBOXES, SITE, SOCIAL_GROUPS } from '@/lib/site';
 import { buildMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = buildMetadata({
@@ -49,8 +49,11 @@ export default function ContactPage() {
               <h2 className="font-mono text-[11px] tracking-[0.3em] text-ink-faint">
                 FIND ME ELSEWHERE
               </h2>
-              <ul className="mt-4 flex flex-wrap gap-3">
-                {SOCIALS.map((s) => (
+              {SOCIAL_GROUPS.map((g) => (
+                <div key={g.id} className="mt-6 first:mt-4">
+                  <h3 className="font-mono text-[10px] tracking-[0.28em] text-ink-faint">{g.label}</h3>
+                  <ul className="mt-3 flex flex-wrap gap-3">
+                    {g.links.map((s) => (
                   /* full-width rows on a phone — five chips wrapping at their
                      natural widths reads as ragged, not as a row */
                   <li key={s.id} className="basis-full sm:basis-auto">
@@ -93,8 +96,10 @@ export default function ContactPage() {
                       </span>
                     </a>
                   </li>
-                ))}
-              </ul>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </nav>
           </Reveal>
         </div>
