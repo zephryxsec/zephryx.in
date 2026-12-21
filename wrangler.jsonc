@@ -8,6 +8,10 @@
     "CONTACT_FROM": "Zephryx <noreply@mail.zephryx.in>"
   },
 
+  // Per-IP rate limit for /api/contact (5 messages/hour, see LIMITS in
+  // worker/index.ts). The worker skips the limit when this is unbound.
+  "kv_namespaces": [{ "binding": "CONTACT_RL", "id": "660789545d3146a485f30e8b25d1eb8d" }],
+
   // The public address, pinned here rather than left as dashboard-only state,
   // so the hostname the portfolio hub answers on is reproducible from this repo.
   // `custom_domain: true` has Cloudflare own the DNS record and certificate;
