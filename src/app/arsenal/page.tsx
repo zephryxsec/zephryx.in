@@ -189,7 +189,7 @@ export default function ArsenalPage() {
                 ./security --policy
               </Link>
               <Link
-                href="/detections/"
+                href="https://writeups.zephryx.in/detections/"
                 className="border border-line px-6 py-3 font-mono text-sm text-ink-dim transition-all hover:border-red-deep/70 hover:text-red-blood"
               >
                 ./detections

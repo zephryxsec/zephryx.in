@@ -327,7 +327,7 @@ export default function WhoamiPage() {
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/writeups/"
+                href="https://writeups.zephryx.in/"
                 className="clip-tab border border-red-deep bg-red-core px-6 py-3 font-mono text-sm text-void transition-all hover:shadow-[0_0_30px_-4px_rgba(255,45,75,0.8)]"
               >
                 ./writeups
