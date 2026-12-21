@@ -109,12 +109,12 @@ export default function ArsenalPage() {
                       href={`/arsenal/${tool.id}/`}
                       className="transition-colors hover:text-red-blood"
                     >
-                      <span className="text-red-blood/70">./</span>
+                      <span className="text-red-blood">./</span>
                       {tool.name}
                     </Link>
                   ) : (
                     <>
-                      <span className="text-red-blood/70">./</span>
+                      <span className="text-red-blood">./</span>
                       {tool.name}
                     </>
                   )}

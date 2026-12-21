@@ -209,7 +209,7 @@ export default function WhoamiPage() {
                   <span className="absolute inline-flex h-4 w-4 rounded-full bg-red-blood/20" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-red-blood" />
                 </span>
-                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-red-blood/80">
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-red-blood">
                   {t.year}
                 </span>
                 <h3 className="mt-1 font-mono text-lg font-semibold text-ink">{t.title}</h3>
@@ -283,7 +283,7 @@ export default function WhoamiPage() {
         <div className="grid gap-px border border-line bg-line sm:grid-cols-2">
           {STACK.map(([k, v]) => (
             <div key={k} className="bg-abyss/80 p-5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-red-blood/80">{k}</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-red-blood">{k}</p>
               <p className="mt-2 font-mono text-sm text-ink-dim">{v}</p>
             </div>
           ))}

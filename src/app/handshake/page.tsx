@@ -81,7 +81,7 @@ export default function ContactPage() {
                         <span className="block font-mono text-[13px] font-semibold text-ink">
                           {s.label}
                         </span>
-                        <span className="block font-mono text-[11px] text-red-blood/80">
+                        <span className="block font-mono text-[11px] text-red-blood">
                           {s.handle}
                         </span>
                       </span>
@@ -151,9 +151,9 @@ export default function ContactPage() {
                   ))}
                 </ul>
                 <p className="mt-5 border-t border-line/60 pt-4 font-mono text-[11px] leading-relaxed text-ink-faint">
-                  <span className="text-red-blood/70">#</span> ask and I&apos;ll send my PGP
+                  <span className="text-red-blood">#</span> ask and I&apos;ll send my PGP
                   fingerprint for{' '}
-                  <span className="text-red-blood/80">{DISCLOSURE_ADDRESS}</span>.
+                  <span className="text-red-blood">{DISCLOSURE_ADDRESS}</span>.
                 </p>
               </div>
 
@@ -180,7 +180,7 @@ export default function ContactPage() {
                 <p className="mt-3 text-[13px] leading-relaxed text-ink-dim">
                   If you found something wrong with my actual site or infra, I&apos;d genuinely
                   rather know — email{' '}
-                  <span className="font-mono text-red-blood/80">{DISCLOSURE_ADDRESS}</span> and
+                  <span className="font-mono text-red-blood">{DISCLOSURE_ADDRESS}</span> and
                   I&apos;ll deal with it, no legal threats, I promise.
                 </p>
               </div>
