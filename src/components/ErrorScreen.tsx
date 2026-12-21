@@ -14,7 +14,7 @@ export default function ErrorScreen({
   log,
   actions = [
     { href: '/', label: 'cd ~', primary: true },
-    { href: '/writeups/', label: './writeups' },
+    { href: 'https://writeups.zephryx.in/', label: './writeups' },
   ],
 }: {
   code: string;
