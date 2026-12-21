@@ -244,7 +244,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   const elapsedMs = typeof body.elapsedMs === 'number' ? body.elapsedMs : 0;
 
   // --- silent bot rejection ----------------------------------------------
-  if (honeypot.length > 0 || (elapsedMs > 0 && elapsedMs < LIMITS.minElapsedMs)) {
+  if (honeypot.length > 0 || !(elapsedMs >= LIMITS.minElapsedMs)) {
     return json({ ok: true });
   }
 
