@@ -58,29 +58,11 @@ export type SocialLink = {
 
 export const SOCIALS: SocialLink[] = [
   {
-    id: 'youtube',
-    label: 'YouTube',
-    handle: '@zephryxacademy',
-    href: 'https://www.youtube.com/@zephryxacademy',
-    blurb: "Long-form videos when I actually finish editing them — box walkthroughs, mostly.",
-    accent: '#ff0033',
-    icon: 'M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z',
-  },
-  {
     id: 'instagram',
-    label: 'Instagram Personal',
+    label: 'Instagram',
     handle: '@zephryx.sec',
     href: 'https://www.instagram.com/zephryx.sec',
     blurb: "The non-work stuff. Desk setup, conference trips, occasionally my face.",
-    accent: '#e1306c',
-    icon: 'M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2ZM12 0C8.7 0 8.3 0 7 .1 5.7.1 4.8.3 4.1.6c-.8.3-1.4.7-2.1 1.4C1.3 2.7.9 3.3.6 4.1.3 4.8.1 5.7.1 7 0 8.3 0 8.7 0 12s0 3.7.1 5c0 1.3.2 2.2.5 2.9.3.8.7 1.4 1.4 2.1.7.7 1.3 1.1 2.1 1.4.7.3 1.6.5 2.9.5 1.3.1 1.7.1 5 .1s3.7 0 5-.1c1.3 0 2.2-.2 2.9-.5.8-.3 1.4-.7 2.1-1.4.7-.7 1.1-1.3 1.4-2.1.3-.7.5-1.6.5-2.9.1-1.3.1-1.7.1-5s0-3.7-.1-5c0-1.3-.2-2.2-.5-2.9-.3-.8-.7-1.4-1.4-2.1C21.3 1.3 20.7.9 19.9.6 19.2.3 18.3.1 17 .1 15.7 0 15.3 0 12 0Zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4Zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm7.8-10.4a1.4 1.4 0 1 1-2.9 0 1.4 1.4 0 0 1 2.9 0Z',
-  },
-  {
-    id: 'instagram-academy',
-    label: 'Instagram Academy',
-    handle: '@zephryx.academy',
-    href: 'https://www.instagram.com/zephryx.academy',
-    blurb: "Short-form training clips and cheatsheet drops from the Academy.",
     accent: '#e1306c',
     icon: 'M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2ZM12 0C8.7 0 8.3 0 7 .1 5.7.1 4.8.3 4.1.6c-.8.3-1.4.7-2.1 1.4C1.3 2.7.9 3.3.6 4.1.3 4.8.1 5.7.1 7 0 8.3 0 8.7 0 12s0 3.7.1 5c0 1.3.2 2.2.5 2.9.3.8.7 1.4 1.4 2.1.7.7 1.3 1.1 2.1 1.4.7.3 1.6.5 2.9.5 1.3.1 1.7.1 5 .1s3.7 0 5-.1c1.3 0 2.2-.2 2.9-.5.8-.3 1.4-.7 2.1-1.4.7-.7 1.1-1.3 1.4-2.1.3-.7.5-1.6.5-2.9.1-1.3.1-1.7.1-5s0-3.7-.1-5c0-1.3-.2-2.2-.5-2.9-.3-.8-.7-1.4-1.4-2.1C21.3 1.3 20.7.9 19.9.6 19.2.3 18.3.1 17 .1 15.7 0 15.3 0 12 0Zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4Zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm7.8-10.4a1.4 1.4 0 1 1-2.9 0 1.4 1.4 0 0 1 2.9 0Z',
   },
@@ -92,15 +74,6 @@ export const SOCIALS: SocialLink[] = [
     blurb: "I end up posting most of my in-progress notes here before they turn into a full writeup.",
     accent: '#e7e9ea',
     icon: 'M18.9 1.2h3.7l-8.1 9.2 9.5 12.4h-7.4l-5.8-7.6-6.7 7.6H.4l8.6-9.9L0 1.2h7.6l5.2 6.9 6.1-6.9Zm-1.3 19.4h2L6.5 3.3H4.4l13.2 17.3Z',
-  },
-  {
-    id: 'threads',
-    label: 'Threads',
-    handle: '@zephryx.academy',
-    href: 'https://www.threads.com/@zephryx.academy',
-    blurb: "Shorter, rougher notes than X gets — half of it is just \"today I learned.\"",
-    accent: '#f0f6fc',
-    icon: 'M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z',
   },
   {
     id: 'github',
@@ -157,6 +130,35 @@ export const SOCIALS: SocialLink[] = [
     icon: 'M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.837 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.523.363 3.084.546 4.65.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.34V9.396c0-1.133-.477-1.708-1.431-1.708-1.053 0-1.582.68-1.582 2.022v2.929h-2.327v-2.93c0-1.34-.529-2.021-1.582-2.021-.954 0-1.43.575-1.43 1.708v5.112H6.487V9.211c0-1.133.288-2.033.867-2.699.596-.666 1.377-1.008 2.345-1.008 1.12 0 1.967.43 2.529 1.29l.545.915.546-.915c.562-.86 1.41-1.29 2.529-1.29.968 0 1.749.342 2.345 1.008.579.666.867 1.566.867 2.699z',
   },
 ];
+
+/**
+ * How the profiles are grouped wherever they are listed (footer, /handshake).
+ * Only personal profiles live on this site: the academy's own accounts
+ * (YouTube, Instagram, Threads) are listed on academy.zephryx.in instead.
+ * The build is the validator: an unknown id, or a profile left out of every
+ * group, throws rather than silently disappearing from the page.
+ */
+const SOCIAL_GROUP_DEFS = [
+  { id: 'professional', label: 'PROFESSIONAL', ids: ['linkedin', 'github'] },
+  { id: 'labs', label: 'CTF & LABS', ids: ['tryhackme', 'hackthebox'] },
+  { id: 'social', label: 'WRITING & SOCIAL', ids: ['x', 'instagram', 'medium', 'mastodon'] },
+] as const;
+
+export const SOCIAL_GROUPS: { id: string; label: string; links: SocialLink[] }[] = SOCIAL_GROUP_DEFS.map((g) => ({
+  id: g.id,
+  label: g.label,
+  links: g.ids.map((id) => {
+    const link = SOCIALS.find((s) => s.id === id);
+    if (!link) throw new Error(`SOCIAL_GROUP_DEFS names "${id}" but SOCIALS has no such profile.`);
+    return link;
+  }),
+}));
+
+{
+  const grouped = new Set(SOCIAL_GROUPS.flatMap((g) => g.links.map((l) => l.id)));
+  const missing = SOCIALS.filter((s) => !grouped.has(s.id)).map((s) => s.id);
+  if (missing.length) throw new Error(`SOCIALS entries not in any group: ${missing.join(', ')}`);
+}
 
 export type MailBox = {
   address: string;

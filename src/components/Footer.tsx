@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import CopyValue from '@/components/CopyValue';
-import { DISCLOSURE_ADDRESS, FOOTER_LINKS, NAV, NETWORK, SITE, SOCIALS } from '@/lib/site';
+import { DISCLOSURE_ADDRESS, FOOTER_LINKS, NAV, NETWORK, SITE, SOCIAL_GROUPS } from '@/lib/site';
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -111,26 +111,31 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <div>
-            <h3 className="mb-4 font-mono text-[11px] tracking-[0.3em] text-ink-faint">CHANNELS</h3>
-            <ul className="space-y-2.5">
-              {SOCIALS.map((s) => (
-                <li key={s.id}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer external"
-                    className="group inline-flex items-center gap-2 font-mono text-sm text-ink-dim transition-colors hover:text-red-blood"
-                  >
-                    {s.label}
-                    <span className="text-ink-faint transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-red-blood">
-                      ↗
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <nav aria-label="Social profiles">
+            <h3 className="mb-4 font-mono text-[11px] tracking-[0.3em] text-ink-faint">FIND ME</h3>
+            {SOCIAL_GROUPS.map((g) => (
+              <div key={g.id} className="mt-4 border-t border-line/50 pt-3 first:mt-0 first:border-0 first:pt-0">
+                <h4 className="mb-2 font-mono text-[9.5px] tracking-[0.22em] text-ink-faint">{g.label}</h4>
+                <ul className="space-y-2">
+                  {g.links.map((s) => (
+                    <li key={s.id}>
+                      <a
+                        href={s.href}
+                        target="_blank"
+                        rel="noopener noreferrer external"
+                        className="group inline-flex items-center gap-2 font-mono text-sm text-ink-dim transition-colors hover:text-red-blood"
+                      >
+                        {s.label}
+                        <span className="text-ink-faint transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-red-blood">
+                          ↗
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-line/60 pt-6 font-mono text-[11px] text-ink-faint sm:flex-row sm:items-center sm:justify-between">
