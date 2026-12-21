@@ -50,7 +50,7 @@ export default function Footer() {
           </div>
 
           <nav aria-label="Footer">
-            <h3 className="mb-4 font-mono text-[11px] tracking-[0.3em] text-ink-faint">ROUTES</h3>
+            <h2 className="mb-4 font-mono text-[11px] tracking-[0.3em] text-ink-faint">ROUTES</h2>
             <ul className="space-y-2.5">
               {NAV.filter((item) => !item.external).map((item) => (
                 <li key={item.href}>
@@ -93,7 +93,7 @@ export default function Footer() {
           </nav>
 
           <nav aria-label="The Zephryx network">
-            <h3 className="mb-4 font-mono text-[11px] tracking-[0.3em] text-ink-faint">NETWORK</h3>
+            <h2 className="mb-4 font-mono text-[11px] tracking-[0.3em] text-ink-faint">NETWORK</h2>
             <ul className="space-y-3.5">
               {NETWORK.map((site) => (
                 <li key={site.href}>
@@ -112,10 +112,10 @@ export default function Footer() {
           </nav>
 
           <nav aria-label="Social profiles">
-            <h3 className="mb-4 font-mono text-[11px] tracking-[0.3em] text-ink-faint">FIND ME</h3>
+            <h2 className="mb-4 font-mono text-[11px] tracking-[0.3em] text-ink-faint">FIND ME</h2>
             {SOCIAL_GROUPS.map((g) => (
               <div key={g.id} className="mt-4 border-t border-line/50 pt-3 first:mt-0 first:border-0 first:pt-0">
-                <h4 className="mb-2 font-mono text-[9.5px] tracking-[0.22em] text-ink-faint">{g.label}</h4>
+                <h3 className="mb-2 font-mono text-[9.5px] tracking-[0.22em] text-ink-faint">{g.label}</h3>
                 <ul className="space-y-2">
                   {g.links.map((s) => (
                     <li key={s.id}>
