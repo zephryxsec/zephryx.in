@@ -13,11 +13,11 @@ export default function Footer() {
             <div key={dup} className="flex shrink-0 gap-10" aria-hidden={dup === 1}>
               <span className="text-signal">● OPERATIONAL</span>
               <span>ASSUME BREACH</span>
-              <span className="text-red-blood/70">TTP: T1059 / T1055 / T1548</span>
+              <span className="text-red-blood">TTP: T1059 / T1055 / T1548</span>
               <span>PENETRATION TESTING</span>
               <span>DETECTION ENGINEERING</span>
               <span>ADVERSARY EMULATION</span>
-              <span className="text-red-blood/70">PURPLE TEAM LOOP</span>
+              <span className="text-red-blood">PURPLE TEAM LOOP</span>
               <span>OPSEC FIRST</span>
               <span>REPORT · REMEDIATE · REPEAT</span>
             </div>
@@ -44,7 +44,7 @@ export default function Footer() {
             </p>
             <p className="mt-4 font-mono text-[11px] leading-relaxed text-ink-faint">
               PGP fingerprint available on request via{' '}
-              <span className="text-red-blood/80">{DISCLOSURE_ADDRESS}</span>{' '}
+              <span className="text-red-blood">{DISCLOSURE_ADDRESS}</span>{' '}
               <CopyValue value={DISCLOSURE_ADDRESS} label="security email address" />
             </p>
           </div>
@@ -60,7 +60,7 @@ export default function Footer() {
                   >
                     {item.label}
                     <span
-                      className="text-[10px] text-ink-faint transition-colors group-hover:text-red-blood/60"
+                      className="text-[10px] text-ink-faint transition-colors group-hover:text-red-blood"
                       aria-hidden
                     >
                       {item.cmd}

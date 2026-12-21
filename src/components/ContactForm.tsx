@@ -267,7 +267,7 @@ export default function ContactForm() {
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="font-mono text-[11px] text-ink-faint">
-            <span className="text-red-blood/70"># </span>
+            <span className="text-red-blood"># </span>
             validated · rate-limited · no trackers
           </p>
           <button
@@ -295,7 +295,7 @@ function LabelRow({ htmlFor, label, hint }: { htmlFor: string; label: string; hi
   return (
     <div className="mb-2 flex items-baseline justify-between">
       <label htmlFor={htmlFor} className="font-mono text-[12px] tracking-wide text-ink-dim">
-        <span className="text-red-blood/70">$</span> {label}
+        <span className="text-red-blood">$</span> {label}
       </label>
       {hint ? <span className="font-mono text-[10px] text-ink-faint">{hint}</span> : null}
     </div>

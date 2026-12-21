@@ -270,7 +270,7 @@ export default function HomePage() {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="font-mono text-sm font-semibold text-ink">{item.title}</span>
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-red-blood/70">
+                    <span className="font-mono text-[10px] tracking-[0.2em] text-red-blood">
                       {item.label.toUpperCase()}
                     </span>
                   </span>
@@ -347,7 +347,7 @@ export default function HomePage() {
             className="panel clip-corner group flex flex-col gap-8 p-8 transition-all duration-400 hover:-translate-y-1.5 hover:border-red-deep/70 hover:box-glow sm:p-10 lg:flex-row lg:items-center lg:justify-between"
           >
             <div className="max-w-2xl">
-              <span className="font-mono text-[11px] tracking-[0.2em] text-red-blood/80">
+              <span className="font-mono text-[11px] tracking-[0.2em] text-red-blood">
                 SIBLING SITE — RESEARCH
               </span>
               <p className="mt-4 font-mono text-2xl font-semibold text-ink sm:text-3xl">
@@ -391,7 +391,7 @@ export default function HomePage() {
                   'radial-gradient(circle at 50% 0%, rgba(255,45,75,0.18), transparent 60%)',
               }}
             />
-            <p className="relative font-mono text-sm text-red-blood/80">
+            <p className="relative font-mono text-sm text-red-blood">
               <span className="animate-blink">▌</span> connection_request --from you
             </p>
             <h2 className="relative mt-4 font-mono text-3xl font-bold tracking-tight text-ink sm:text-5xl">

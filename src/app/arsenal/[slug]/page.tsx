@@ -84,7 +84,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
           </div>
 
           <h1 className="font-mono text-3xl font-bold leading-[1.1] tracking-tight text-ink sm:text-4xl">
-            <span className="text-red-blood/70">./</span>
+            <span className="text-red-blood">./</span>
             {tool.name}
           </h1>
 
@@ -119,7 +119,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
                     rel="noopener noreferrer"
                     className="group border border-line px-2.5 py-1.5 font-mono text-[11px] text-ink-dim transition-colors hover:border-red-deep/70 hover:text-red-blood"
                   >
-                    <span className="text-red-blood/80">{t}</span>
+                    <span className="text-red-blood">{t}</span>
                     <span className="ml-2 text-ink-faint group-hover:text-ink-dim">
                       {techniqueName(t)}
                     </span>
