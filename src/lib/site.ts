@@ -227,7 +227,7 @@ export const SERVICES_OPEN = false;
 export const NAV = [
   { href: '/', label: 'Home', cmd: '~', primary: false, external: false },
   { href: '/whoami/', label: 'About', cmd: 'whoami', primary: true, external: false },
-  { href: '/arsenal/', label: 'Tools & CVEs', cmd: 'arsenal', primary: true, external: false },
+  { href: '/arsenal/', label: 'Tools', cmd: 'arsenal', primary: true, external: false },
   {
     href: 'https://writeups.zephryx.in/',
     label: 'Writeups',

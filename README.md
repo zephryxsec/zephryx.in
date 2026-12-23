@@ -67,15 +67,9 @@ isn't in the catalogue inside `attack.ts`, or a cheatsheet's `file:` doesn't poi
 a real PDF in `public/cheatsheets/`, **the build fails**. I'd rather find out at
 build time than ship a broken link or have the matrix quietly under-report coverage.
 
-One thing to remember before pushing this live for real: `src/lib/arsenal.ts` still
-has a couple of placeholder entries (`CVE-20XX-NNNNN` style) in it from when I was
-laying out the page. Swap those for real disclosures or pull them — the "CVEs
-credited" stat on the homepage just counts whatever's in that file.
-
 ## Things I was deliberate about, security-wise
 
-Since the whole point of the site is "I do this professionally," it felt wrong to ship
-it sloppy:
+Since the whole point of the site is security, it felt wrong to ship it sloppy:
 
 - The terminal never touches `eval` or `new Function`. Commands live in a `Map`
   registry, input gets stripped of ANSI/control/bidi/zero-width characters, there are
