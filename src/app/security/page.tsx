@@ -214,13 +214,11 @@ export default function SecurityPage() {
 
         <ol className="space-y-3">
           {SAFE_HARBOUR.map((rule, i) => (
-            <Reveal key={rule} delay={i * 70}>
-              <li className="panel flex items-start gap-4 p-4">
+            <Reveal as="li" key={rule} delay={i * 70} className="panel flex items-start gap-4 p-4">
                 <span className="font-mono text-lg font-bold text-red-blood">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <span className="pt-0.5 text-[15px] leading-relaxed text-ink-dim">{rule}</span>
-              </li>
             </Reveal>
           ))}
         </ol>
