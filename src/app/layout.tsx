@@ -55,9 +55,8 @@ export const metadata: Metadata = {
   authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
   keywords: [
-    'Zephryx ethical hacker',
-    'ethical hacker',
-    'penetration tester',
+    'Zephryx SOC analyst',
+    'ethical hacking',
     'penetration testing',
     'offensive security',
     'active directory attacks',

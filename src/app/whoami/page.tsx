@@ -8,7 +8,7 @@ import { buildMetadata } from '@/lib/metadata';
 export const metadata: Metadata = buildMetadata({
   title: 'whoami',
   description:
-    "A bit about me — how I got into this, what I actually work on day to day, the tools I reach for, and the rules I don't break even when a client would let me.",
+    "A bit about me — how I got into this, what I actually work on day to day, the tools I reach for, and the rules I don't break for anyone.",
   path: '/whoami/',
 });
 
@@ -27,8 +27,8 @@ const TIMELINE = [
   },
   {
     year: 'Now',
-    title: 'Penetration testing',
-    body: "Scoped, authorised work — initial access, AD attack paths, and the report that makes it worth paying for. This is the part I'd still be doing if nobody paid me for it, which is more or less how it started.",
+    title: 'SOC by job, pentesting by passion',
+    body: "I work as a SOC analyst. Outside the job it's penetration testing: labs, CTF boxes, AD attack paths and bug bounty. Nobody has to pay me for that part, which is more or less how it started.",
   },
   {
     year: 'Always',
@@ -56,12 +56,12 @@ const FOCUS = [
   {
     tag: 'DEF',
     title: 'Detection Engineering',
-    body: "Sigma, KQL hunts, mapping coverage back to ATT&CK. I got tired of handing over findings that nobody ever built a detection for, so now I try to write the rule myself.",
+    body: "Sigma, KQL hunts, mapping coverage back to ATT&CK. I got tired of reading attacks that nobody ever built a detection for, so now I try to write the rule myself.",
   },
 ];
 
 const SKILLS: ReadonlyArray<[string, string, number]> = [
-  ['Penetration Testing', 'Scoped engagements · exploitation · reporting', 92],
+  ['Penetration Testing', 'Methodology · exploitation · reporting', 92],
   ['Threat Hunting', 'Hypothesis-driven · Sigma · KQL', 94],
   ['Active Directory', 'Kerberos · ACLs · delegation · ADCS', 90],
   ['Initial Access', 'Phishing · payload dev · C2 · EDR evasion', 88],
@@ -82,10 +82,10 @@ const STACK: ReadonlyArray<[string, string]> = [
 
 const ROE = [
   "I stay inside scope, full stop. If something interesting turns up outside it, it goes in the report as a recommendation, not something I actually touch.",
-  "No written authorisation, no engagement. I don't care how much of a hurry anyone's in.",
+  "No written authorisation, no testing. I don't care how much of a hurry anyone's in.",
   "I'll prove a finding is real, but I stop short of actually causing the damage it's capable of. Screenshots and a clear explanation do the job.",
-  "Anything I access during an engagement gets reported, kept to the minimum I actually needed, and deleted afterward.",
-  "The report is what the client's paying for. Getting a shell is just how I back up what I'm telling them.",
+  "Anything I access during a test gets reported, kept to the minimum I actually needed, and deleted afterward.",
+  "The report is the point. Getting a shell is just how I back up what it says.",
 ];
 
 export default function WhoamiPage() {
@@ -144,8 +144,8 @@ export default function WhoamiPage() {
                   <dl className="space-y-2">
                     {[
                       ['handle', SITE.name],
-                      ['focus', 'Penetration Testing'],
-                      ['day_job', 'SOC / Threat Hunter'],
+                      ['day_job', SITE.dayJob],
+                      ['passion', 'Penetration Testing'],
                       ['age', '23'],
                       ['since', '8th standard'],
                       ['based', 'India · remote'],
@@ -163,25 +163,25 @@ export default function WhoamiPage() {
               {/* narrative */}
               <div className="space-y-5 text-lg leading-relaxed text-ink-dim">
                 <p>
-                  I&apos;m {SITE.name} — Zeph to most people. I&apos;m 23, and I do security for a living. It started
+                  I&apos;m {SITE.name} — Zeph to most people. I&apos;m 23, and I work as a SOC analyst. It started
                   in 8th standard with a shared school-lab login and a lot of free time, and
                   somewhere along the way it turned from a thing I did after homework into
                   an actual career, which still feels a little unreal to say out loud.
                 </p>
                 <p>
-                  What I actually do is{' '}
-                  <span className="text-ink">penetration testing</span> — scoped, authorised,
-                  and written up properly at the end. It started as the thing I did instead
-                  of sleeping, and it never stopped being that, which is the honest reason
-                  I keep getting better at it.
+                  My passion is{' '}
+                  <span className="text-ink">penetration testing</span>. It isn&apos;t my job; it&apos;s
+                  what I like to do outside it, in labs, on CTF boxes and in bug bounty programs. It
+                  started as the thing I did instead of sleeping, and it never stopped being that,
+                  which is the honest reason I keep getting better at it.
                 </p>
                 <p>
-                  The day job is threat hunting on a SOC, which is where I learned what
-                  actually gets noticed. Most of the detection rules on this site started
+                  The SOC is where I learned what actually gets noticed. Most of the detection rules
+                  I publish started
                   as something I ran on the offensive side first.
                 </p>
                 <p>
-                  I try not to just hand a client a PDF and disappear. If I find a way in, I want
+                  I try not to stop at the shell. If I find a way in, I want
                   to also leave behind something that catches the next person who tries it —
                   that's really the whole idea behind this site.
                 </p>

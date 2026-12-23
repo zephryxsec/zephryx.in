@@ -9,11 +9,10 @@ import { publicToolCount } from '@/lib/arsenal';
 import { SERVICES_OPEN, SITE } from '@/lib/site';
 
 const ROLES = [
-  'penetration_tester',
+  'soc_analyst',
+  'pentester_by_passion',
   'ad_attack_paths',
   'adversary_emulation',
-  'initial_access_dev',
-  'threat_hunter',
 ] as const;
 
 /**
@@ -43,7 +42,7 @@ const NETWORK_STRIP = [
     tag: '01',
     label: 'Research',
     title: 'Writeups',
-    body: 'Boxes and engagements written up, dead ends included — plus the Sigma rules and ATT&CK coverage board.',
+    body: 'Boxes and investigations written up, dead ends included — plus the Sigma rules and ATT&CK coverage board.',
     href: 'https://writeups.zephryx.in/',
     host: 'writeups.zephryx.in',
   },
@@ -51,7 +50,7 @@ const NETWORK_STRIP = [
     tag: '02',
     label: 'Education',
     title: 'Academy',
-    body: 'Written guides and free cheatsheets for the tools and attack paths that show up in almost every engagement.',
+    body: 'Written guides and free cheatsheets for the tools and attack paths worth learning first.',
     href: 'https://academy.zephryx.in/',
     host: 'academy.zephryx.in',
   },
@@ -104,7 +103,7 @@ export default function HomePage() {
             </div>
 
             <p className="mb-4 font-mono text-sm text-ink-dim">
-              <span className="text-red-blood">$</span> ./initialize --pentester
+              <span className="text-red-blood">$</span> ./initialize --zephryx
             </p>
 
             <h1 className="font-mono text-5xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl">
@@ -119,10 +118,10 @@ export default function HomePage() {
             </div>
 
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-dim">
-              I'm 23, and I break into things — <span className="text-ink">Active
-              Directory</span> mostly — then write up exactly how, with the dead ends
-              still in. Penetration testing started as the thing I did instead of
-              sleeping and turned into the work. Every way in I publish has a detection
+              I'm 23. I work as a SOC analyst, and penetration testing is
+              my passion outside the job — <span className="text-ink">Active
+              Directory</span> mostly. I break things in the lab, then write up exactly how,
+              with the dead ends still in. Every way in I publish has a detection
               next to it, because I go back afterwards and ask what would have caught me.
             </p>
 
@@ -335,7 +334,7 @@ export default function HomePage() {
           <SectionHeading
             index="02 / RESEARCH"
             title="the published work"
-            sub="Boxes and engagements written up with the dead ends still in, the Sigma rules that came out of them, and a board showing which attacks I've actually gone back and written the detection for."
+            sub="Boxes and investigations written up with the dead ends still in, the Sigma rules that came out of them, and a board showing which attacks I've actually gone back and written the detection for."
           />
         </Reveal>
 

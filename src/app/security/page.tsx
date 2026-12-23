@@ -134,7 +134,7 @@ export default function SecurityPage() {
           <SectionHeading
             index="01 / SCOPE"
             title="what counts"
-            sub="Scope is sacred on my engagements, and it works the same way pointed at me."
+            sub="Scope is sacred whenever I test something, and it works the same way pointed at me."
           />
         </Reveal>
 
@@ -228,7 +228,7 @@ export default function SecurityPage() {
         <Reveal>
           <p className="mt-6 font-mono text-[12px] leading-relaxed text-ink-faint">
             This authorisation covers infrastructure I control. It cannot and does not
-            extend to my clients or any third party — testing those without
+            extend to my employer or any third party — testing those without
             their own written authorisation is on you, and it is the one thing I will not
             defend.
           </p>

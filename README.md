@@ -1,12 +1,11 @@
 # zephryx.in
 
 This is my personal site — portfolio, research log, and a bit of a playground. I'm
-Zephryx: an ethical hacker and penetration tester — it started in 8th standard and
-turned into the work — and this is where I write up the offensive research, CTF boxes,
+Zephryx: I work as a SOC analyst, and penetration testing is my passion outside the job.
+This is where I write up the offensive research, CTF boxes,
 and detection rules I've built along the way.
 
-I wanted it to actually feel like it belongs to someone who breaks into things for a
-living, so it's dark, terminal-flavored, and the homepage has a real (sandboxed)
+I wanted it to actually feel like it belongs to someone who loves breaking into things, so it's dark, terminal-flavored, and the homepage has a real (sandboxed)
 shell you can type into instead of a hero banner nobody reads. Try `help` when you
 land on it.
 

@@ -64,7 +64,7 @@ export const TOOLS: Tool[] = [
     name: 'MACSwitch',
     tagline: 'MAC address changer for Linux network interfaces',
     description:
-      'Sets a random or user-supplied MAC address on a chosen interface, and reverts it back — for privacy work, MAC-filter testing, or clearing an interface identity between engagements.',
+      'Sets a random or user-supplied MAC address on a chosen interface, and reverts it back — for privacy work, MAC-filter testing, or clearing an interface identity between tests.',
     language: 'Python',
     tags: ['privacy', 'networking', 'opsec'],
     status: 'archived',
