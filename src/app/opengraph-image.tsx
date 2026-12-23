@@ -6,7 +6,7 @@ import { SERVICES_OPEN, SITE } from '@/lib/site';
  * this into a plain PNG at build time — Next wires the og:image / twitter:image
  * tags into every page automatically, no manual metadata.images needed.
  */
-export const alt = `${SITE.name} — ${SITE.role}`;
+export const alt = `${SITE.name} — ${SITE.craft}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const dynamic = 'force-static';

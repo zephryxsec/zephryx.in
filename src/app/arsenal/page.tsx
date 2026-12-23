@@ -86,7 +86,7 @@ export default function ArsenalPage() {
           <SectionHeading
             index="01 / TOOLING"
             title="stuff I've shipped"
-            sub="Most of these started as a script I hacked together mid-engagement and cleaned up later, once doing the same thing by hand a third time got old."
+            sub="Most of these started as a script I hacked together mid-lab and cleaned up later, once doing the same thing by hand a third time got old."
           />
         </Reveal>
 
@@ -157,7 +157,7 @@ export default function ArsenalPage() {
                     </a>
                   ) : (
                     <p className="font-mono text-[12px] text-ink-faint">
-                      Not released — engagement tooling, available on request under NDA.
+                      Not released — private tooling.
                     </p>
                   )}
                 </div>

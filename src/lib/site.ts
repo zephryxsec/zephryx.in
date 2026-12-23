@@ -20,28 +20,23 @@ export const SITE = {
   /**
    * Three claims, deliberately kept apart.
    *
-   * `craft` is what this site is *about* and what most of my week goes on —
-   * the subject of the writeups and the tools. It leads on
-   * titles, social cards and the footer, because that is what a reader is
-   * here for.
+   * `craft` is the one-line description used in page titles, social cards and
+   * the footer. It states the job and the passion as two separate things.
    *
-   * `role` is the title I present under. It backs the structured-data
-   * jobTitle and the social-card alt text.
-   *
-   * `dayJob` is who signs the cheque. It appears exactly twice — the id card
-   * on /whoami and the terminal's `day job` line — and is never promoted
-   * above the craft. It is an employment fact, not the subject of this site,
-   * so nothing here should read as though the SOC is what I mostly do.
+   * `role` / `dayJob` are the paid job: SOC analyst, and nothing else. `role`
+   * backs the structured-data jobTitle. Penetration testing is what I do
+   * outside that job, so nothing on the site may present it as employment or
+   * imply past clients.
    */
-  craft: 'Ethical Hacker & Penetration Tester',
-  role: 'Ethical Hacker & Penetration Tester',
-  dayJob: 'SOC Analyst & Threat Hunter',
+  craft: 'SOC Analyst by job, pentester by passion',
+  role: 'SOC Analyst',
+  dayJob: 'SOC Analyst',
   subrole: 'Offensive Security Researcher',
   domain: 'zephryx.in',
   url: 'https://zephryx.in',
-  tagline: "I break into things for a living, and write up exactly how — dead ends included.",
+  tagline: "I work in a SOC. Breaking into things is what I do outside the job, and I write up exactly how — dead ends included.",
   description:
-    "I'm Zephryx — an ethical hacker and penetration tester. This is where I post the research, the boxes I break, the Active Directory attack paths I chase, and the detection rules that come out of them.",
+    "I'm Zephryx. I work as a SOC analyst, and penetration testing is my passion outside the job. This is where I post the research, the boxes I break, the Active Directory attack paths I chase, and the detection rules that come out of them.",
   locale: 'en_IN',
 } as const;
 
