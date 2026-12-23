@@ -130,6 +130,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
         />
 
+        {/* .reveal starts at opacity:0 until JavaScript marks it visible, so
+            without JS most of the page would stay blank. */}
+        <noscript>
+          <style>{'.reveal { opacity: 1 !important; transform: none !important; }'}</style>
+        </noscript>
+
         <script
           type="application/ld+json"
           // eslint-disable-next-line react/no-danger
