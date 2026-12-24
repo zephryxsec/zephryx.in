@@ -173,6 +173,8 @@ export default function VisitorLog() {
       'keydown',
       (e) => {
         if (e.key === 'Escape') setOpen(false);
+        // Browser autofill fires a bare keydown with no code at all.
+        if (!e.code) return;
         // e.code, not e.key: Option+I on a Mac types a different character.
         const key = e.code.replace('Key', '');
         const devtools =
@@ -258,15 +260,15 @@ export default function VisitorLog() {
           <dl className="lg-counts">
             <div>
               <dd>{log.events.length}</dd>
-              <dt>events</dt>
+              <dt>{log.events.length === 1 ? 'event' : 'events'}</dt>
             </div>
             <div className="lg-counts__alerts">
               <dd>{log.alerts}</dd>
-              <dt>alerts</dt>
+              <dt>{log.alerts === 1 ? 'alert' : 'alerts'}</dt>
             </div>
             <div>
               <dd>{log.techniques.length}</dd>
-              <dt>techniques</dt>
+              <dt>{log.techniques.length === 1 ? 'technique' : 'techniques'}</dt>
             </div>
           </dl>
         </header>

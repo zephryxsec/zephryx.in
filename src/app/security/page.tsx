@@ -90,7 +90,7 @@ export default function SecurityPage() {
 
           <Reveal delay={140}>
             <p className="mt-6 text-lg leading-relaxed text-ink-dim">
-              I spend most of my working hours finding other people's bugs, so it'd be
+              I spend most of my free time finding bugs in things, so it'd be
               pretty rich of me to make it hard for someone to report mine. This page is
               the policy referenced by{' '}
               <a

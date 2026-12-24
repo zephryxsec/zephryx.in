@@ -148,7 +148,7 @@ export default function ArsenalPage() {
                       className="group inline-flex items-center gap-2 font-mono text-[12px] text-red-blood transition-colors hover:text-red-core"
                     >
                       git clone
-                      <span className="text-ink-dim group-hover:text-ink">
+                      <span className="min-w-0 break-all text-ink-dim group-hover:text-ink">
                         {tool.repo.replace('https://', '')}
                       </span>
                       <span className="transition-transform duration-300 group-hover:translate-x-1">
@@ -176,7 +176,7 @@ export default function ArsenalPage() {
                 Found something in one of these?
               </h2>
               <p className="mt-2 max-w-xl text-sm text-ink-dim">
-                Disclosure policy, PGP key and the security contact are on the security
+                The disclosure policy and the security contact are on the security
                 page. I answer every report, including the ones that turn out to be
                 nothing.
               </p>

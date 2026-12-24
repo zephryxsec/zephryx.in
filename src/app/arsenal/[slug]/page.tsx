@@ -138,7 +138,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
                 className="group inline-flex items-center gap-2 font-mono text-sm text-red-blood transition-colors hover:text-red-core"
               >
                 git clone
-                <span className="text-ink-dim group-hover:text-ink">
+                <span className="min-w-0 break-all text-ink-dim group-hover:text-ink">
                   {tool.repo.replace('https://', '')}
                 </span>
                 <span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
@@ -156,7 +156,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
                 <span className="text-red-blood">$</span> found something in this one?
               </p>
               <p className="mt-1 text-sm text-ink-dim">
-                Disclosure policy, PGP key and the security contact are on the security page.
+                The disclosure policy and the security contact are on the security page.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

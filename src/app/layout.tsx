@@ -88,7 +88,7 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: SITE.url,
-    types: { 'application/rss+xml': `${SITE.url}/feed.xml` },
+    types: { 'application/rss+xml': 'https://writeups.zephryx.in/feed.xml' },
   },
   formatDetection: { email: false, telephone: false, address: false },
 };

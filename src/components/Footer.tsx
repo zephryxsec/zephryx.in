@@ -22,8 +22,8 @@ export default function Footer() {
           <div>
             <p className="font-mono text-[17px] font-bold tracking-tight text-ink">{SITE.domain}</p>
             <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-ink-dim">
-              {SITE.craft}. Active Directory attack paths, tooling and CTF work, and the detection for each
-              one, because I go back afterwards and check what would have caught me.
+              {SITE.craft}. Active Directory attack paths, tooling and CTF work, and the detections that
+              come out of them, because I go back afterwards and check what would have caught me.
             </p>
             <p className="mt-4 text-[14px] leading-relaxed text-ink-dim">
               PGP fingerprint available on request via{' '}
@@ -85,7 +85,7 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label="Social profiles">
+          <nav aria-label="Find me">
             <h2 className={HEADING}>Find me</h2>
             <ul className="[columns:120px]">
               {SOCIAL_GROUPS.flatMap((g) => g.links).map((s) => (

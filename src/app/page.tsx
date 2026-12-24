@@ -148,8 +148,8 @@ export default function HomePage() {
               ends still in.
             </p>
             <p>
-              Every way in I publish has a detection next to it, because I go back afterwards and ask what
-              would have caught me.
+              Where I can, I publish the detection next to the attack, because I go back afterwards and ask
+              what would have caught me.
             </p>
             <p>
               <Link href="/whoami/" className="lg-link">

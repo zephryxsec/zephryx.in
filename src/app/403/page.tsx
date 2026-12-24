@@ -12,13 +12,13 @@ export default function Forbidden() {
       code="403"
       status="Access Denied"
       title="You reached the door. You don't have the key."
-      message="The edge evaluated your request and declined it. This attempt has been logged, correlated and enriched with your user agent."
+      message="You asked for something that isn't public, and the answer is no."
       log={[
         'GET /restricted HTTP/2',
         '[*] evaluating WAF ruleset …',
         '[*] checking authorisation …',
         '[-] principal lacks capability',
-        '[!] 403 — forbidden · event logged',
+        '[!] 403 — forbidden',
       ]}
       actions={[
         { href: '/', label: 'cd ~', primary: true },

@@ -46,7 +46,7 @@ const FOCUS = [
   {
     tag: 'AD',
     title: 'Active Directory',
-    body: "Kerberos abuse, ACLs nobody's looked at in years, delegation someone set up for a project that ended in 2021, ADCS templates with ESC1 through ESC8 sitting wide open. I spend a lot of time here.",
+    body: "Kerberos abuse, ACLs nobody's looked at in years, delegation someone set up for a project that ended in 2021, ADCS setups with ESC1 through ESC8 sitting wide open. I spend a lot of time here.",
   },
   {
     tag: 'ACC',

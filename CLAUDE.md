@@ -20,7 +20,7 @@ Two migrations already happened, and both left the same rule behind: **don't
 resurrect the route here.**
 
 - **Cheatsheets** moved to `zephryx-academy`. Add new quick-reference material
-  over there.
+  over there. `/cheatsheets/` and the old PDF links 301 to it.
 - **The research corpus** — `/writeups/`, `/detections/`, `/matrix/` and
   `/search/` — moved to `zephryx-writeups`. They travelled as one unit because
   the coverage board reads both collections, search indexes both, and they
@@ -102,7 +102,17 @@ detection rules, and a report at the end. The owner picked this direction
 
 - The interactive terminal that used to sit in the homepage hero is gone.
   Don't resurrect it; see "The home page logs its visitor" for what replaced it.
-- The build is the validator: a malformed ATT&CK id or an unknown technique
-  fails `npm run build` rather than shipping a quiet gap.
+- The build is the validator: `attackUrl()` throws on a technique id that is not
+  in `src/lib/attack.ts`, so a typo in a tool or in `BOTH_SIDES` fails
+  `npm run build`. The client-side log only calls `techniqueName()`, which falls
+  back to the bare id, so check ids you pass to `record()` or `data-technique`
+  by hand.
+- `script-src` in `public/_headers` is a fallback. On HTML the Worker replaces
+  that exact text with a per-response nonce (`withScriptNonce` in
+  `worker/index.ts`), so edit the two together. Page revalidation is off for the
+  same reason: a 304 would pair an old body with a new nonce.
+- Accents are redefined for dark surfaces on the light theme in two places,
+  `.panel` in `globals.css` and `.lg-soc` in `home.css`. A new dark surface needs
+  the same, and axe can't see it: it skips text on a gradient.
 - `npm run lint` is not usable — there's no ESLint config, so `next lint` drops
   into an interactive setup prompt. Use `npx tsc --noEmit` plus `npm run build`.

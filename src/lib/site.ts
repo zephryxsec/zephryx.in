@@ -5,8 +5,8 @@
 
 export const SITE = {
   /**
-   * `name` is the brand and stays the handle — it is the wordmark, the page
-   * titles and the terminal prompt, and renaming it would throw away the
+   * `name` is the brand and stays the handle — it is the page titles and
+   * the author credit, and renaming it would throw away the
    * recognition the handle already has.
    *
    * The handle is also the author and copyright credit everywhere — the
@@ -36,7 +36,7 @@ export const SITE = {
   url: 'https://zephryx.in',
   tagline: "I work in a SOC. Breaking into things is what I do outside the job, and I write up exactly how — dead ends included.",
   description:
-    "I'm Zephryx. I work as a SOC analyst, and penetration testing is my passion outside the job. This is where I post the research, the boxes I break, the Active Directory attack paths I chase, and the detection rules that come out of them.",
+    "I'm Zephryx, a SOC analyst by job and a pentester by passion. My tools, writeups, detection rules and free training all start here.",
   locale: 'en_IN',
 } as const;
 
@@ -210,8 +210,8 @@ export const DISCLOSURE_ADDRESS: string = disclosure.address;
  */
 /**
  * Whether the pentest business is taking work. `false` hides the Services nav
- * entry, swaps the badge on the OG image and drops the line about taking work
- * from the homepage's contact section. `true` restores all of it. Read at build
+ * entry and drops every line about taking work: on the share card, in the
+ * homepage's contact section and on /handshake/. `true` restores all of it. Read at build
  * time — it's a static export, so flipping it means a rebuild and redeploy.
  */
 export const SERVICES_OPEN = false;

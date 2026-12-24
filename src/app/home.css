@@ -397,6 +397,17 @@ body:has(.lg-soc) .site-foot { margin-top: 0; border-top: 0; }
   body:has(.lg-soc) { padding-bottom: var(--rail-bar); }
 }
 
+/* A phone on its side: without this the chart and counters fill the sheet and
+   not one event fits under them. */
+@media (max-width: 1023px) and (max-height: 560px) {
+  .lg-soc { height: calc(100svh - 64px); }
+  .lg-soc canvas { display: none; }
+  .lg-counts { margin-top: 8px; }
+  .lg-counts div { display: flex; align-items: baseline; gap: 8px; padding-block: 5px; }
+  .lg-counts dd { font-size: 17px; }
+  .lg-soc__note { padding-block: 8px; }
+}
+
 @media (max-width: 680px) {
   .lg-hero { min-height: 0; padding-top: 104px; }
   .lg-who,
