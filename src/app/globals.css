@@ -28,12 +28,8 @@
   --font-mono: var(--font-jetbrains), ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  --animate-scan: scan 7s linear infinite;
   --animate-flicker: flicker 4.5s ease-in-out infinite;
-  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  --animate-marquee: marquee 38s linear infinite;
   --animate-blink: blink 1.05s step-end infinite;
-  --animate-drift: drift 24s ease-in-out infinite alternate;
 }
 
 /* ============================================================
@@ -47,13 +43,6 @@
 
 :root {
   color-scheme: dark;
-  --backdrop-vignette-mid: rgba(6, 7, 10, 0.55);
-  --backdrop-vignette-edge: rgba(6, 7, 10, 0.94);
-  --backdrop-grid-opacity: 0.7;
-  --backdrop-bloom-opacity: 0.45;
-  --backdrop-bloom-2-opacity: 0.3;
-  --backdrop-grain-opacity: 0.16;
-  --backdrop-grain-blend: soft-light;
 }
 
 :root[data-theme='light'] {
@@ -78,17 +67,6 @@
   --color-red-core: #cf112d;
   --color-signal: #16704d;
   --color-warn: #7a5410;
-
-  --backdrop-vignette-mid: rgba(120, 110, 108, 0.08);
-  --backdrop-vignette-edge: rgba(90, 82, 80, 0.18);
-
-  /* Blooms and grain are far more visible over light; dial them back so the
-     backdrop stays atmosphere rather than becoming pink smudges. */
-  --backdrop-grid-opacity: 0.5;
-  --backdrop-bloom-opacity: 0.16;
-  --backdrop-bloom-2-opacity: 0.1;
-  --backdrop-grain-opacity: 0.07;
-  --backdrop-grain-blend: multiply;
 }
 
 :root[data-theme='light'] .panel {
@@ -104,10 +82,6 @@
   color-scheme: dark;
 }
 
-@keyframes scan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100vh); }
-}
 @keyframes flicker {
   0%, 100% { opacity: 1; }
   92% { opacity: 1; }
@@ -116,26 +90,9 @@
   96% { opacity: 0.85; }
   97% { opacity: 1; }
 }
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(255, 45, 75, 0.45); }
-  70% { box-shadow: 0 0 0 10px rgba(255, 45, 75, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 45, 75, 0); }
-}
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
-}
-@keyframes drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(2%, -3%, 0) scale(1.08); }
-}
-@keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes glitch-x {
   0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
@@ -210,25 +167,6 @@
 /* ============================================================
    Utilities
    ============================================================ */
-
-@utility grid-bg {
-  background-image:
-    linear-gradient(rgba(255, 45, 75, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 45, 75, 0.055) 1px, transparent 1px);
-  background-size: 56px 56px;
-  background-position: center center;
-}
-
-@utility grid-bg-fine {
-  background-image:
-    linear-gradient(rgba(160, 175, 200, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(160, 175, 200, 0.045) 1px, transparent 1px);
-  background-size: 14px 14px;
-}
-
-@utility noise {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-}
 
 @utility text-glow {
   text-shadow: 0 0 18px rgba(255, 45, 75, 0.55), 0 0 42px rgba(255, 45, 75, 0.22);
@@ -311,10 +249,6 @@
     color: #16d3f0;
     animation: glitch-x 2.4s infinite linear alternate-reverse;
     opacity: 0.35;
-  }
-
-  .anim-rise {
-    animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   /* ----------------------------------------------------------
@@ -650,66 +584,4 @@
 :root[data-theme='light'] .prose-terminal blockquote {
   border-left-color: #c01030;
   background: rgba(192, 16, 48, 0.045);
-}
-
-/* ============================================================
-   Pointer-reactive hero (HeroStage, GlowLink)
-   Everything here is inert until a real mouse moves; touch and
-   reduced-motion readers get the static page.
-   ============================================================ */
-
-.hero-fx { --mx: 50%; --my: 40%; }
-
-.hero-fx__glow,
-.hero-fx__grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-.hero-fx__glow {
-  background: radial-gradient(circle 340px at var(--mx) var(--my), rgba(255, 45, 75, 0.15), transparent 70%);
-}
-/* The same grid as the backdrop, much brighter, revealed only inside a circle. */
-.hero-fx__grid {
-  background-image:
-    linear-gradient(rgba(255, 45, 75, 0.5) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 45, 75, 0.5) 1px, transparent 1px);
-  -webkit-mask-image: radial-gradient(circle 200px at var(--mx) var(--my), #000, transparent);
-  mask-image: radial-gradient(circle 200px at var(--mx) var(--my), #000, transparent);
-}
-.hero-fx[data-active='true'] .hero-fx__glow,
-.hero-fx[data-active='true'] .hero-fx__grid { opacity: 1; }
-/* On the light theme a bright red grid over white reads as noise; keep it faint. */
-:root[data-theme='light'] .hero-fx__grid { opacity: 0 !important; }
-:root[data-theme='light'] .hero-fx__glow { opacity: 0.6 !important; }
-
-/* Network cards: border ring + fill follow the cursor. The panel's
-   backdrop-filter makes it a stacking context, so z-index:-1 keeps the
-   glow behind the card's text. */
-.glow-card::before,
-.glow-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.glow-card::before {
-  z-index: -1;
-  background: radial-gradient(circle 200px at var(--cx, 50%) var(--cy, 50%), rgba(255, 45, 75, 0.16), transparent 70%);
-}
-.glow-card::after {
-  padding: 1px;
-  background: radial-gradient(circle 180px at var(--cx, 50%) var(--cy, 50%), #ff2d4b, transparent 70%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-.glow-card:hover::before,
-.glow-card:hover::after { opacity: 1; }
-@media (hover: none) {
-  .glow-card::before, .glow-card::after { display: none; }
 }

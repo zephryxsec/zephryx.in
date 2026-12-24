@@ -13,7 +13,7 @@
  * from writeup and detection frontmatter, and backing the /matrix/ board — moved
  * to writeups.zephryx.in along with the content it reads. What stays is the
  * lookup half, which the arsenal pages use to label the techniques a tool
- * exercises. Keep the two catalogues in step if a tool cites a technique the
+ * exercises, and the home page uses to label what its visitor log notices. Keep the two catalogues in step if a tool cites a technique the
  * other site has not catalogued yet.
  */
 
@@ -50,6 +50,11 @@ export const TECHNIQUES: readonly Technique[] = [
   /* ---- Reconnaissance ---- */
   { id: 'T1595', name: 'Active Scanning', tacticId: 'TA0043' },
   { id: 'T1589', name: 'Gather Victim Identity Information', tacticId: 'TA0043' },
+  { id: 'T1589.002', name: 'Gather Victim Identity Information: Email Addresses', tacticId: 'TA0043' },
+  { id: 'T1593', name: 'Search Open Websites/Domains', tacticId: 'TA0043' },
+  { id: 'T1593.001', name: 'Search Open Websites/Domains: Social Media', tacticId: 'TA0043' },
+  { id: 'T1593.003', name: 'Search Open Websites/Domains: Code Repositories', tacticId: 'TA0043' },
+  { id: 'T1594', name: 'Search Victim-Owned Websites', tacticId: 'TA0043' },
   { id: 'T1598', name: 'Phishing for Information', tacticId: 'TA0043' },
 
   /* ---- Resource Development ---- */

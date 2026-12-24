@@ -5,9 +5,10 @@ Zephryx: I work as a SOC analyst, and penetration testing is my passion outside 
 This is where I write up the offensive research, CTF boxes,
 and detection rules I've built along the way.
 
-I wanted it to actually feel like it belongs to someone who loves breaking into things, so it's dark, terminal-flavored, and the homepage has a real (sandboxed)
-shell you can type into instead of a hero banner nobody reads. Try `help` when you
-land on it.
+I wanted it to actually feel like it belongs to someone who loves breaking into things
+and also has to catch it, so the homepage logs you while you read it. Every section you
+open, link you hover and payload you try shows up as an event, and you get the report at
+the end. It all stays in your tab.
 
 ## Why it's built the way it is
 
@@ -29,7 +30,7 @@ maintenance mode if I need it to.
 
 ## What's actually on it
 
-- **`/`** — the homepage terminal. Type commands, get real output.
+- **`/`** — the page that logs its visitor: live event rail, payload box, report.
 - **`/whoami`** — the origin story / skills page.
 - **`/writeups`** — CTF and research writeups, filterable, each with its own page.
 - **`/cheatsheets`** — quick-reference notes and PDF cheatsheets, filterable by category/tag.

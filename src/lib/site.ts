@@ -195,20 +195,13 @@ export const DISCLOSURE_ADDRESS: string = disclosure.address;
 /**
  * Primary navigation.
  *
- * `label` is the plain word — it has to tell a first-time visitor where the
- * link goes without them having to guess. `cmd` is the terminal name for the
- * same destination, rendered in the dim slot beside it on every surface, so
- * the voice stays and the meaning arrives first.
+ * `label` is the plain word: it has to tell a first-time visitor where the
+ * link goes without them having to guess.
  *
  * `primary` marks the destinations that earn a slot in the desktop top bar.
- * Everything else is one tap away in the mobile drawer and the footer — but
- * the drawer is mobile-only, so a page demoted here needs a cross-link from
- * the content that relates to it or the footer becomes its only way in on
- * desktop. Techniques has those (home, the Detections index, every detection).
- * Search is demoted for the same reason it is always reachable: the nav
- * renders it as a dedicated icon button beside the theme toggle, and every
- * content index links into it, so a seventh word in the bar would be
- * redundant.
+ * Everything else is one tap away in the mobile drawer and the footer, but the
+ * drawer is mobile-only, so a page demoted here needs a cross-link from the
+ * content that relates to it or the footer becomes its only way in on desktop.
  *
  * `external` marks a link to a different origin (a sibling site, not a page
  * on this one) — rendered as a plain anchor opened in a new tab, same as
@@ -217,28 +210,25 @@ export const DISCLOSURE_ADDRESS: string = disclosure.address;
  */
 /**
  * Whether the pentest business is taking work. `false` hides the Services nav
- * entry and the homepage's Services card, swaps the availability badge (page
- * and OG image) and drops the services-oriented CTA copy. `true` restores all
- * of it. Read at build time — it's a static export, so flipping it means a
- * rebuild and redeploy.
+ * entry, swaps the badge on the OG image and drops the line about taking work
+ * from the homepage's contact section. `true` restores all of it. Read at build
+ * time — it's a static export, so flipping it means a rebuild and redeploy.
  */
 export const SERVICES_OPEN = false;
 
 export const NAV = [
-  { href: '/', label: 'Home', cmd: '~', primary: false, external: false },
-  { href: '/whoami/', label: 'About', cmd: 'whoami', primary: true, external: false },
-  { href: '/arsenal/', label: 'Tools', cmd: 'arsenal', primary: true, external: false },
+  { href: '/', label: 'Home', primary: false, external: false },
+  { href: '/whoami/', label: 'About', primary: true, external: false },
+  { href: '/arsenal/', label: 'Tools', primary: true, external: false },
   {
     href: 'https://writeups.zephryx.in/',
     label: 'Writeups',
-    cmd: 'cat',
     primary: true,
     external: true,
   },
   {
     href: 'https://academy.zephryx.in/',
     label: 'Academy',
-    cmd: 'train',
     primary: true,
     external: true,
   },
@@ -247,18 +237,17 @@ export const NAV = [
         {
           href: 'https://security.zephryx.in/',
           label: 'Services',
-          cmd: 'pentest',
           primary: true,
           external: true,
         },
       ]
     : []),
-  { href: '/handshake/', label: 'Contact', cmd: 'handshake', primary: true, external: false },
+  { href: '/handshake/', label: 'Contact', primary: true, external: false },
 ] as const;
 
 /**
- * Secondary destinations: reachable from the footer and the terminal,
- * deliberately kept out of the primary nav so it stays legible.
+ * Secondary destinations: reachable from the footer, deliberately kept out of
+ * the primary nav so it stays legible.
  *
  * `asset: true` marks a static file that lives outside the router — those must
  * be rendered as a plain anchor, because client-side navigation cannot serve
@@ -269,14 +258,14 @@ export const NAV = [
  * a new tab so it doesn't carry a reader away from whatever they were reading.
  */
 export const FOOTER_LINKS = [
-  { href: '/security/', label: 'disclosure policy', asset: false, external: false },
+  { href: '/security/', label: 'Disclosure policy', asset: false, external: false },
   { href: '/.well-known/security.txt', label: 'security.txt', asset: true, external: false },
   // The feed moved with the writeups and detections it carries. The Worker
   // still 301s /feed.xml for existing subscribers, but a link rendered today
   // should point at where the content actually is rather than take the hop.
   {
     href: 'https://writeups.zephryx.in/feed.xml',
-    label: 'rss feed',
+    label: 'RSS feed',
     asset: false,
     external: true,
   },

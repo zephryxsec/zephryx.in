@@ -1,0 +1,411 @@
+/* ============================================================
+   Home page: the site that logs its visitor.
+
+   Everything is prefixed `lg-` and built on the tokens in globals.css.
+   `--rail` is the width of the event log on the right. Below 1024px the
+   log becomes a sheet at the bottom of the screen instead.
+   ============================================================ */
+
+:root {
+  --rail: clamp(320px, 29vw, 420px);
+  --rail-bar: 62px;
+}
+
+/* The bar and footer belong to every page, so they only make room for the
+   rail while the rail is on screen. */
+@media (min-width: 1024px) {
+  .lg,
+  body:has(.lg-soc) .site-foot { margin-right: var(--rail); }
+  body:has(.lg-soc) .site-bar { right: var(--rail); }
+}
+body:has(.lg-soc) .site-bar__in,
+body:has(.lg-soc) .site-foot__in,
+.lg-in {
+  max-width: 1180px;
+  margin-inline: 0;
+  padding-inline: clamp(20px, 5vw, 72px);
+}
+body:has(.lg-soc) .site-foot { margin-top: 0; border-top: 0; }
+
+/* ---------------------------------------------------------- base */
+
+.lg { font-size: 17px; line-height: 1.65; }
+.lg h1,
+.lg h2,
+.lg h3 {
+  font-family: var(--font-mono);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.lg h2 { font-size: clamp(30px, 3.6vw, 52px); font-weight: 700; }
+.lg button { cursor: pointer; }
+.lg section[data-section]:not(.lg-hero) {
+  padding-block: clamp(64px, 8vw, 120px);
+  border-top: 1px solid var(--color-line);
+}
+.lg-lead { max-width: 60ch; margin-top: 18px; color: var(--color-ink-dim); }
+.lg-link {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-red-blood);
+  text-underline-offset: 5px;
+}
+.lg-link:hover { color: var(--color-red-blood); }
+
+/* ---------------------------------------------------------- hero */
+
+.lg-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  min-height: 100svh;
+  padding-block: 104px 72px;
+}
+.lg h1 {
+  font-size: clamp(40px, 6.1vw, 92px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+.lg-live {
+  font: 500 clamp(16px, 1.4vw, 19px) / 1.5 var(--font-mono);
+  color: var(--color-ink-dim);
+}
+.lg-live b { color: var(--color-red-blood); font-weight: 700; }
+
+/* ------------------------------------------------------- payload */
+
+.lg-payload { max-width: 760px; }
+.lg-payload form {
+  display: flex;
+  border: 1px solid var(--color-line);
+  background: var(--color-abyss);
+}
+.lg-payload form:focus-within { border-color: var(--color-red-blood); }
+.lg-payload input {
+  flex: 1;
+  padding: 16px 18px;
+  font: 500 17px var(--font-mono);
+  outline: 0;
+}
+.lg-payload input::placeholder { color: var(--color-ink-faint); opacity: 1; }
+.lg-payload form button {
+  padding: 0 26px;
+  background: var(--color-red-core);
+  color: var(--color-void);
+  font: 700 16px var(--font-mono);
+}
+.lg-payload form button:hover { background: var(--color-red-blood); }
+
+.lg-samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.lg-samples button {
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink-dim);
+  font: 14px var(--font-mono);
+}
+.lg-samples button:hover { color: var(--color-ink); border-color: var(--color-red-deep); }
+
+.lg-hit {
+  margin-top: 14px;
+  padding: 20px;
+  border: 1px solid var(--color-red-deep);
+  background: color-mix(in srgb, var(--color-red-ash) 30%, var(--color-void));
+  color: var(--color-ink-dim);
+  font-size: 15px;
+}
+.lg-hit__title { font: 700 19px / 1.2 var(--font-mono); color: var(--color-red-blood); }
+.lg-hit dl {
+  display: grid;
+  grid-template-columns: 124px 1fr;
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+.lg-hit dt { color: var(--color-ink-faint); }
+.lg-hit code {
+  color: var(--color-ink);
+  font: 13.5px / 1.6 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.lg-hit--quiet { border-color: var(--color-line); background: var(--color-abyss); }
+.lg-hit--quiet .lg-hit__title { margin-bottom: 6px; color: var(--color-ink); }
+
+/* --------------------------------------------------------- about */
+
+.lg-who {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) 1fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+.lg-who img { width: 100%; height: auto; border: 1px solid var(--color-line); }
+.lg-who p { margin-top: 16px; color: var(--color-ink-dim); }
+
+/* ------------------------------------------- attack and evidence */
+
+/* The left half is deep red in both themes, so its text is pinned light. */
+.lg section.lg-sides[data-section] {
+  padding: 0;
+  border: 0;
+  background: linear-gradient(90deg, var(--color-red-deep) 50%, var(--color-abyss) 50%);
+}
+.lg-sides__row { display: grid; grid-template-columns: 1fr 1fr; }
+.lg-sides__row > * { padding: 22px clamp(20px, 4vw, 56px); }
+.lg-sides__row > :first-child { color: #fff; }
+.lg-sides__row + .lg-sides__row { border-top: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent); }
+.lg-sides__row:not(.lg-sides__top):hover { background: rgba(255, 45, 75, 0.16); }
+.lg-sides__row:last-child > * { padding-bottom: 64px; }
+.lg-sides__top > * { padding-top: 64px; padding-bottom: 28px; }
+.lg .lg-sides__top h2 { font-size: clamp(26px, 2.9vw, 42px); }
+.lg .lg-sides h3 { font-size: clamp(18px, 1.7vw, 23px); font-weight: 700; line-height: 1.25; }
+.lg-sides a {
+  display: inline-block;
+  padding-block: 4px;
+  font: 14px var(--font-mono);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-underline-offset: 4px;
+}
+.lg-sides a:hover { text-decoration-color: #fff; }
+.lg-sides a:focus-visible { outline-color: #fff; }
+.lg-sides p { color: var(--color-ink-dim); font-size: 15.5px; line-height: 1.55; }
+.lg-sides p b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-signal);
+  font: 600 15px var(--font-mono);
+}
+
+/* ---------------------------------------------------- what I do */
+
+.lg-cap {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 20px 40px;
+  padding-block: 28px;
+  border-top: 1px solid var(--color-line);
+}
+.lg-lead + .lg-cap { margin-top: 44px; }
+.lg .lg-cap h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
+.lg-cap p { max-width: 62ch; color: var(--color-ink-dim); }
+.lg-cap ul { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 12px; font: 14px / 1.65 var(--font-mono); }
+
+/* ------------------------------------------------------ network */
+
+.lg-net { margin-top: 26px; }
+.lg-net a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 8px 32px;
+  align-items: baseline;
+  padding-block: 26px;
+  border-top: 1px solid var(--color-line);
+}
+.lg-net b { font: 800 clamp(32px, 4.2vw, 68px) / 1 var(--font-mono); letter-spacing: -0.05em; }
+.lg-net a > span { color: var(--color-ink-dim); font-size: 16px; }
+.lg-net em {
+  display: block;
+  margin-top: 6px;
+  color: var(--color-ink);
+  font: 500 14px var(--font-mono);
+  text-decoration: underline;
+  text-decoration-color: var(--color-red-deep);
+  text-underline-offset: 4px;
+}
+.lg-net a:hover b { color: var(--color-red-blood); }
+
+/* -------------------------------------------------------- tools */
+
+.lg-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1px;
+  margin-top: 44px;
+  border: 1px solid var(--color-line);
+  background: var(--color-line);
+}
+.lg-tools a { display: block; height: 100%; padding: 22px; background: var(--color-void); }
+.lg-tools a:hover { background: var(--color-surface); }
+.lg-tools a > span { display: block; color: var(--color-ink-dim); font-size: 15.5px; }
+.lg-tools a > .lg-tools__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.lg-tools b { color: var(--color-ink); font: 700 19px var(--font-mono); }
+.lg-tools small { color: var(--color-ink-faint); font: 14px var(--font-mono); }
+.lg-tools small[data-status='active'] { color: var(--color-signal); }
+
+/* ------------------------------------------------------- report */
+
+/* Ink and void trade places here, in both themes. */
+.lg section.lg-report[data-section] { border: 0; background: var(--color-ink); color: var(--color-void); }
+.lg-report .lg-lead { color: var(--color-line); }
+.lg-report pre {
+  margin-top: 26px;
+  padding: 24px;
+  border: 2px solid var(--color-void);
+  font: 14.5px / 1.75 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Values that wrap line up under the value, not under the label. */
+.lg-report pre span { display: block; min-height: 1.75em; padding-left: 11ch; text-indent: -11ch; }
+.lg-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.lg-btn {
+  padding: 14px 22px;
+  border: 1px solid var(--color-red-core);
+  background: var(--color-red-core);
+  color: var(--color-void);
+  font: 700 16px / 1.25 var(--font-mono);
+}
+.lg-btn:hover { border-color: var(--color-red-blood); background: var(--color-red-blood); }
+.lg-btn--line { border-color: currentColor; background: none; color: inherit; }
+.lg-btn--line:hover { border-color: var(--color-void); background: var(--color-void); color: var(--color-ink); }
+
+/* ---------------------------------------------------- the rail */
+
+.lg-soc {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: var(--rail);
+  border-left: 1px solid var(--color-line);
+  background: var(--color-abyss);
+  color: var(--color-ink);
+}
+/* It reads as a console, so like .panel it stays dark on the light theme. */
+:root[data-theme='light'] .lg-soc {
+  color-scheme: dark;
+  --color-void: #06070a;
+  --color-abyss: #0a0c11;
+  --color-surface: #0e1117;
+  --color-line: #1c2230;
+  --color-red-blood: #ff2d4b;
+  --color-red-core: #ec1a40;
+  --color-red-ash: #4a0a17;
+  --color-ink: #e8ebef;
+  --color-ink-dim: #98a1af;
+  --color-ink-faint: #768396;
+  --color-warn: #ffb020;
+}
+.lg-soc__toggle { display: none; }
+.lg-soc__body { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.lg-soc header { padding: 20px 20px 0; }
+.lg .lg-soc h2 {
+  display: flex;
+  justify-content: space-between;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.lg-soc h2 span { color: var(--color-ink-dim); font-weight: 500; }
+.lg-soc canvas { width: 100%; height: 64px; margin-top: 14px; border-bottom: 1px solid var(--color-line); }
+
+.lg-counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-inline: -20px;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-dim);
+  font: 14px / 1.65 var(--font-mono);
+}
+.lg-counts div { padding: 12px 20px; }
+.lg-counts div + div { border-left: 1px solid var(--color-line); }
+.lg-counts dd { color: var(--color-ink); font-size: 26px; font-weight: 700; line-height: 1.1; }
+.lg-counts__alerts dd { color: var(--color-red-blood); }
+
+.lg-rows {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font: 13.5px / 1.5 var(--font-mono);
+  scrollbar-color: var(--color-red-deep) transparent;
+  scrollbar-width: thin;
+}
+.lg-rows li {
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-dim);
+  animation: lg-arrive 0.35s ease-out;
+}
+@keyframes lg-arrive { from { background: var(--color-red-ash); } }
+.lg-rows summary {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 12px;
+  padding: 10px 20px;
+  list-style: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.lg-rows summary::-webkit-details-marker { display: none; }
+.lg-rows summary:hover { background: var(--color-surface); }
+.lg-rows summary:focus-visible { outline-offset: -2px; }
+.lg-rows time { color: var(--color-ink-faint); }
+.lg-rows small { display: block; color: var(--color-ink-faint); font-size: 13px; }
+.lg-rows pre {
+  padding: 4px 20px 14px 100px;
+  color: var(--color-ink-dim);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lg-rows [data-severity='low'] { color: var(--color-ink); }
+.lg-rows [data-severity='med'] { color: var(--color-warn); }
+.lg-rows [data-severity='high'] { background: var(--color-red-deep); color: #fff; }
+.lg-rows [data-severity='high'] :is(time, small, pre) { color: var(--color-ink); }
+.lg-rows [data-severity='high'] summary:hover { background: color-mix(in srgb, var(--color-red-core) 25%, var(--color-red-deep)); }
+.lg-soc__note { padding: 14px 20px; border-top: 1px solid var(--color-line); color: var(--color-ink-faint); font-size: 13px; }
+
+/* ----------------------------------------------- smaller screens */
+
+@media (max-width: 1023px) {
+  .lg-soc {
+    inset: auto 0 0;
+    width: auto;
+    height: 74svh;
+    border-left: 0;
+    border-top: 1px solid var(--color-red-deep);
+    transform: translateY(calc(100% - var(--rail-bar)));
+    transition: transform 0.3s;
+  }
+  .lg-soc.is-open { transform: none; }
+  /* Off screen should also mean out of the tab order. */
+  .lg-soc:not(.is-open) .lg-soc__body { visibility: hidden; transition: visibility 0s 0.3s; }
+  .lg-soc header { padding-top: 4px; }
+  .lg-soc__toggle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: var(--rail-bar);
+    padding: 0 18px;
+    color: var(--color-ink-dim);
+    font: 13.5px var(--font-mono);
+    text-align: left;
+  }
+  .lg-soc__toggle:focus-visible { outline-offset: -3px; }
+  .lg-soc__toggle span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lg-soc__toggle b { color: var(--color-red-blood); white-space: nowrap; }
+  /* The visible part of the sheet would cover the last lines of the footer. */
+  body:has(.lg-soc) { padding-bottom: var(--rail-bar); }
+}
+
+@media (max-width: 680px) {
+  .lg-hero { min-height: 0; padding-top: 104px; }
+  .lg-who,
+  .lg-cap,
+  .lg-net a { grid-template-columns: minmax(0, 1fr); }
+  .lg-cap { gap: 8px; }
+  .lg-who img { max-width: 220px; }
+  .lg-hit dl { grid-template-columns: 1fr; gap: 2px; }
+  .lg-hit dd { margin-bottom: 10px; }
+  .lg-sides__row > * { padding: 18px 16px; }
+  .lg-sides p { font-size: 14px; }
+}

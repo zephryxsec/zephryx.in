@@ -1,436 +1,277 @@
 import Link from 'next/link';
-import TypeCycle from '@/components/TypeCycle';
-import Reveal from '@/components/Reveal';
-import SectionHeading from '@/components/SectionHeading';
-import HeroStage from '@/components/HeroStage';
-import GlowLink from '@/components/GlowLink';
-import DecryptName from '@/components/DecryptName';
-import { publicToolCount } from '@/lib/arsenal';
-import { SERVICES_OPEN, SITE } from '@/lib/site';
+import PayloadBox from '@/components/PayloadBox';
+import VisitorCount from '@/components/VisitorCount';
+import VisitorLog from '@/components/VisitorLog';
+import VisitorReport from '@/components/VisitorReport';
+import { getPublicTools } from '@/lib/arsenal';
+import { attackUrl } from '@/lib/attack';
+import { MAILBOXES, SERVICES_OPEN, SITE } from '@/lib/site';
+import './home.css';
 
-const ROLES = [
-  'soc_analyst',
-  'pentester_by_passion',
-  'ad_attack_paths',
-  'adversary_emulation',
+/**
+ * The home page watches its visitor the way a SOC watches a host, and shows
+ * them the log. The page itself is static; VisitorLog, PayloadBox and
+ * VisitorReport are the client parts and share src/lib/visitorLog.ts.
+ *
+ * `data-section` names a block for the log and the report.
+ * `data-technique` is set only where the visitor's action really is that
+ * ATT&CK technique.
+ */
+
+/**
+ * The attack, and the evidence it leaves for a defender. These are claims about
+ * real log sources: check any change against documentation or a capture first.
+ */
+const BOTH_SIDES = [
+  {
+    attack: 'Kerberoasting',
+    technique: 'T1558.003',
+    source: 'Security 4769',
+    evidence:
+      'Service tickets for user-account SPNs. Encryption type 0x17 (RC4) is the loud version. RC4 is being phased out, so also alert on one account asking for many services in a short window.',
+  },
+  {
+    attack: 'ADCS ESC1',
+    technique: 'T1649',
+    source: 'CA 4886, 4887',
+    evidence:
+      'Needs CA auditing on. Compare the requester with the name in the certificate’s SAN. Older servers leave the SAN out of the event, so read it from the issued certificate.',
+  },
+  {
+    attack: 'BloodHound collection',
+    technique: 'T1087.002',
+    source: 'LDAP, Security 5145',
+    evidence:
+      'A burst of LDAP queries from one host. With detailed file share auditing on, 5145 shows the same host opening the srvsvc pipe on machine after machine to look for sessions.',
+  },
+  {
+    attack: 'LSASS access',
+    technique: 'T1003.001',
+    source: 'Sysmon 10',
+    evidence:
+      'A process opening lsass.exe. Baseline what normally does that, then alert on what doesn’t belong.',
+  },
+  {
+    attack: 'C2 over HTTPS',
+    technique: 'T1071.001',
+    source: 'Zeek conn.log',
+    evidence:
+      'Connections to one destination at a steady interval. Jitter blurs the gaps, but the rhythm still shows.',
+  },
+] as const;
+
+const CAPABILITIES = [
+  {
+    title: 'Active Directory',
+    body: "Where most of my work goes, because it's where most real intrusions go. Kerberos abuse, bad ACLs, delegation nobody remembers configuring, and ADCS templates that were never locked down.",
+    items: ['Kerberoasting & delegation', 'ADCS escalation (ESC1-8)', 'BloodHound path analysis'],
+  },
+  {
+    title: 'Adversary emulation',
+    body: 'Replaying real threat-actor tradecraft in the lab (infrastructure, payload, access, objective) and mapping the whole run back to ATT&CK so it reads as something you can act on.',
+    items: ['C2 infrastructure & OPSEC', 'Payload development', 'AV / EDR evasion'],
+  },
+  {
+    title: 'Closing the loop',
+    body: "Then I go back to the console and work out how much of it I'd actually have caught. It's the reason I know which of my own attacks were loud.",
+    items: ['Detection engineering', 'Hypothesis-driven hunting', 'Rule tuning & validation'],
+  },
 ] as const;
 
 /**
- * `tools shipped` is derived from the content it links to rather than typed in,
- * so the front page can never claim a number the rest of the site cannot show.
- * That principle is what ruled out the stat this replaced — an engagement count
- * no reader could check and no page could back up.
- *
- * The writeup and detection counts that used to sit here are deliberately gone
- * rather than hardcoded: that content lives on writeups.zephryx.in now, and a
- * number this site cannot recount from its own files is exactly the kind of
- * claim the rule above exists to prevent. The research card below links to the
- * site that can count them.
+ * The three sibling sites. Services is listed whether or not SERVICES_OPEN is
+ * set: this is a map of the network, not a sales prompt.
  */
-const STATS: ReadonlyArray<{ value: string; label: string; href?: string }> = [
-  { value: '150+', label: 'boxes rooted' },
-  { value: String(publicToolCount()), label: 'tools shipped', href: '/arsenal/' },
-];
-
-/**
- * The three sibling sites, linked straight under the hero now that the hero's
- * right column carries the portrait. Services is listed unconditionally, unlike
- * the nav and footer: this strip is a map of the network, not a sales prompt.
- */
-const NETWORK_STRIP = [
+const SITES = [
   {
-    tag: '01',
-    label: 'Research',
     title: 'Writeups',
-    body: 'Boxes and investigations written up, dead ends included — plus the Sigma rules and ATT&CK coverage board.',
+    body: 'Boxes and investigations written up, dead ends included, plus the Sigma rules and ATT&CK coverage board.',
     href: 'https://writeups.zephryx.in/',
     host: 'writeups.zephryx.in',
   },
   {
-    tag: '02',
-    label: 'Education',
     title: 'Academy',
     body: 'Written guides and free cheatsheets for the tools and attack paths worth learning first.',
     href: 'https://academy.zephryx.in/',
     host: 'academy.zephryx.in',
   },
   {
-    tag: '03',
-    label: 'Commercial',
     title: 'Services',
-    body: 'Penetration testing for startups and growing businesses — web and API, external network, Active Directory, detection review.',
+    body: 'Penetration testing for startups and growing businesses: web and API, external network, Active Directory, detection review.',
     href: 'https://security.zephryx.in/services/',
     host: 'security.zephryx.in',
   },
 ] as const;
 
-const CAPABILITIES = [
-  {
-    tag: 'AD',
-    title: 'Active Directory',
-    body: "Where most of my work goes, because it's where most real intrusions go. Kerberos abuse, bad ACLs, delegation nobody remembers configuring, and ADCS templates that were never locked down.",
-    items: ['Kerberoasting & delegation', 'ADCS escalation (ESC1-8)', 'BloodHound path analysis'],
-  },
-  {
-    tag: 'ATK',
-    title: 'Adversary Emulation',
-    body: "Replaying real threat-actor tradecraft in the lab — infrastructure, payload, access, objective — and mapping the whole run back to ATT&CK afterwards so it reads as something you can act on rather than a war story.",
-    items: ['C2 infrastructure & OPSEC', 'Payload development', 'AV / EDR evasion'],
-  },
-  {
-    tag: 'DEF',
-    title: 'Closing the Loop',
-    body: "Then I go back to the console and work out how much of it I'd actually have caught. Time on the defensive side is what makes this half possible, and it's the reason I know which of my own attacks were loud.",
-    items: ['Detection engineering', 'Hypothesis-driven hunting', 'Rule tuning & validation'],
-  },
-];
+const general = MAILBOXES.find((m) => m.purpose === 'General');
+if (!general) throw new Error('MAILBOXES has no General entry');
+const CONTACT_ADDRESS: string = general.address;
 
 export default function HomePage() {
-
   return (
-    <>
-      {/* ============================= HERO ============================= */}
-      <HeroStage className="relative flex min-h-screen items-center overflow-hidden px-5 pt-24 pb-16 sm:px-8">
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
-          {/* left: the hook */}
-          <div className="anim-rise">
-            <div className="mb-6 inline-flex items-center gap-2 border border-line bg-abyss/60 px-3 py-1.5 font-mono text-[11px] tracking-wider text-ink-dim backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-signal" />
-              </span>
-              {SERVICES_OPEN ? 'AVAILABLE FOR PENETRATION TESTING WORK' : 'RESEARCH & LAB WORK'}
-            </div>
+    <div className="lg">
+      {/* Nothing here can see anybody without JavaScript, so don't claim to. */}
+      <noscript>
+        <style>{'.lg-js { display: none !important; } :root { --rail: 0px; }'}</style>
+      </noscript>
 
-            <p className="mb-4 font-mono text-sm text-ink-dim">
-              <span className="text-red-blood">$</span> ./initialize --zephryx
-            </p>
-
-            <h1 className="font-mono text-5xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl">
-              <DecryptName text={SITE.name} />
-            </h1>
-
-            <div className="mt-5 flex min-h-[1.75rem] items-center font-mono text-lg text-ink-dim sm:text-xl">
-              <span className="text-ink-faint">role://</span>
-              <span className="ml-1">
-                <TypeCycle phrases={ROLES} />
-              </span>
-            </div>
-
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-dim">
-              I'm 23. I work as a SOC analyst, and penetration testing is
-              my passion outside the job — <span className="text-ink">Active
-              Directory</span> mostly. I break things in the lab, then write up exactly how,
-              with the dead ends still in. Every way in I publish has a detection
-              next to it, because I go back afterwards and ask what would have caught me.
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link
-                href="/whoami/"
-                className="clip-tab group relative overflow-hidden border border-red-deep bg-red-core px-6 py-3 font-mono text-sm font-medium text-void transition-all duration-300 hover:shadow-[0_0_30px_-4px_rgba(255,45,75,0.8)]"
-              >
-                <span className="relative z-10">./whoami</span>
-              </Link>
-              <a
-                href="https://writeups.zephryx.in/"
-                target="_blank"
-                rel="noopener noreferrer external"
-                className="group flex items-center gap-2 px-2 py-3 font-mono text-sm text-ink-dim transition-colors hover:text-red-blood"
-              >
-                read the research
-                <span className="text-[11px] text-ink-faint transition-transform duration-300 group-hover:translate-x-0.5">
-                  ↗ writeups.zephryx.in
-                </span>
-                <span className="sr-only"> — leaves zephryx.in, opens in a new tab</span>
-              </a>
-            </div>
-
-            {/* stats */}
-            <dl className="mt-12 grid max-w-xs grid-cols-2 gap-px border border-line bg-line">
-              {STATS.map((s) => {
-                const body = (
-                  <>
-                    <dt className="font-mono text-2xl font-bold text-red-blood text-glow">
-                      {s.value}
-                    </dt>
-                    <dd className="mt-1 font-mono text-[10px] uppercase tracking-wider text-ink-faint">
-                      {s.label}
-                    </dd>
-                  </>
-                );
-                return s.href ? (
-                  <Link
-                    key={s.label}
-                    href={s.href}
-                    className="bg-abyss/80 px-3 py-4 text-center transition-colors hover:bg-red-ash/20"
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <div key={s.label} className="bg-abyss/80 px-3 py-4 text-center">
-                    {body}
-                  </div>
-                );
-              })}
-            </dl>
-          </div>
-
-          {/* right: portrait, framed like a terminal card. Desktop only: below lg
-              the column is display:none and the <picture> below never fetches
-              the file. The portrait lives on /whoami/ for phones. */}
-          <div className="anim-rise hidden justify-center lg:flex lg:justify-end lg:pr-6" style={{ animationDelay: '0.15s' }}>
-            <div className="w-[26rem]">
-              <figure className="relative m-0 w-full p-3">
-                {/* red bloom behind the card */}
-                <div
-                  className="pointer-events-none absolute -inset-8 -z-10 opacity-60"
-                  style={{ background: 'radial-gradient(closest-side, rgba(255,45,75,0.22), transparent 75%)' }}
-                  aria-hidden
-                />
-                {/* HUD corner brackets */}
-                {[
-                  { pos: 'left-0 top-0 border-l-2 border-t-2' },
-                  { pos: 'right-0 top-0 border-r-2 border-t-2' },
-                  { pos: 'bottom-0 left-0 border-b-2 border-l-2' },
-                  { pos: 'bottom-0 right-0 border-b-2 border-r-2' },
-                ].map(({ pos }) => (
-                  <span
-                    key={pos}
-                    className={`pointer-events-none absolute h-5 w-5 border-red-blood/80 ${pos}`}
-                    aria-hidden
-                  />
-                ))}
-
-                <div className="panel clip-corner scanlines relative overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-line bg-void/60 px-3 py-2 font-mono text-[10px] tracking-wider text-ink-faint">
-                    <span>// OPERATOR</span>
-                    <span className="flex items-center gap-1.5 text-signal">
-                      <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />
-                      ONLINE
-                    </span>
-                  </div>
-
-                  <div className="relative">
-                    <picture>
-                      <source media="(min-width: 1024px)" srcSet="/whoami/operator.webp" />
-                      {/* 1x1 transparent GIF: what a phone "loads" instead of the portrait. */}
-                      <img
-                        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                        alt={`Portrait of ${SITE.name}`}
-                        width={1000}
-                        height={1000}
-                        fetchPriority="high"
-                        className="block h-auto w-full"
-                      />
-                    </picture>
-                    <div
-                      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1/3 bg-gradient-to-t from-void/90 to-transparent"
-                      aria-hidden
-                    />
-                  </div>
-
-                  <figcaption className="flex items-center justify-between border-t border-line-hot bg-void/80 px-3 py-2.5 font-mono text-[11px]">
-                    <span className="text-ink">
-                      <span className="text-red-blood">$</span> whoami <span className="text-ink-faint">→</span>{' '}
-                      {SITE.name.toLowerCase()}
-                    </span>
-                    <span className="text-[10px] tracking-wider text-signal">verified</span>
-                  </figcaption>
-                </div>
-              </figure>
-            </div>
-          </div>
-        </div>
-
-        {/* scroll cue */}
-        <div className="pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 lg:flex">
-          <span className="font-mono text-[10px] tracking-[0.3em] text-ink-faint">SCROLL</span>
-          <span className="h-8 w-px bg-gradient-to-b from-red-blood/60 to-transparent" />
-        </div>
-      </HeroStage>
-
-      {/* ========================= NETWORK STRIP ========================= */}
-      <section className="relative mx-auto max-w-7xl px-5 pb-8 sm:px-8" aria-label="The zephryx network">
-        <Reveal>
-          <p className="mb-3 font-mono text-[11px] tracking-wider text-ink-faint">// THE ZEPHRYX NETWORK</p>
-          <div className="grid gap-3 md:grid-cols-3">
-            {NETWORK_STRIP.map((item) => (
-              <GlowLink
-                key={item.href}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer external"
-                className="panel clip-corner group flex items-start gap-4 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-red-deep/70 hover:box-glow"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-red-deep/50 bg-red-ash/20 font-mono text-xs font-bold tracking-wider text-red-blood">
-                  {item.tag}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="font-mono text-sm font-semibold text-ink">{item.title}</span>
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-red-blood">
-                      {item.label.toUpperCase()}
-                    </span>
-                  </span>
-                  <span className="mt-1 block text-[12.5px] leading-snug text-ink-dim">{item.body}</span>
-                  <span className="mt-2 block font-mono text-[11px] text-ink-faint transition-colors group-hover:text-red-blood">
-                    ↗ {item.host}
-                  </span>
-                </span>
-                <span className="sr-only">— opens {item.host} in a new tab</span>
-              </GlowLink>
-            ))}
-          </div>
-        </Reveal>
+      <section className="lg-in lg-hero" data-section="home">
+        <h1>You opened my site. I logged it.</h1>
+        <p className="lg-live">
+          <VisitorCount />
+          I&apos;m {SITE.name}, a SOC analyst by job and a pentester by passion.
+        </p>
+        <noscript>
+          <p className="lg-live">
+            JavaScript is off, so this page can&apos;t watch you. Good habit. Everything below still works.
+          </p>
+        </noscript>
+        <PayloadBox />
       </section>
 
-      {/* ========================= CAPABILITIES ========================= */}
-      <section className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8">
-        <Reveal>
-          <SectionHeading
-            index="01 / CAPABILITIES"
-            title="what I do"
-            sub="Three things my week goes on, roughly in order of how much of it they eat."
+      <section data-section="about" data-technique="T1589">
+        <div className="lg-in lg-who">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/whoami/operator-720.webp"
+            alt={`Illustrated portrait of ${SITE.name} holding a mug`}
+            width={720}
+            height={720}
+            loading="lazy"
+            decoding="async"
           />
-        </Reveal>
+          <div>
+            <h2>Both sides of the same attack</h2>
+            <p>
+              I&apos;m 23. I work as a SOC analyst, and penetration testing is my passion outside the job,
+              Active Directory mostly. I break things in the lab, then write up exactly how, with the dead
+              ends still in.
+            </p>
+            <p>
+              Every way in I publish has a detection next to it, because I go back afterwards and ask what
+              would have caught me.
+            </p>
+            <p>
+              <Link href="/whoami/" className="lg-link">
+                More about me
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
 
-        <div className="grid gap-5 md:grid-cols-3">
-          {CAPABILITIES.map((cap, i) => (
-            <Reveal key={cap.title} delay={i * 90}>
-              <article className="panel clip-corner group h-full p-6 transition-all duration-400 hover:-translate-y-1.5 hover:border-red-deep/70 hover:box-glow">
-                <div className="mb-5 flex items-center justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center border border-red-deep/50 bg-red-ash/20 font-mono text-xs font-bold tracking-wider text-red-blood">
-                    {cap.tag}
-                  </span>
-                  <span className="font-mono text-[11px] text-ink-faint">0{i + 1}</span>
-                </div>
-                <h3 className="font-mono text-lg font-semibold text-ink">{cap.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-dim">{cap.body}</p>
-                <ul className="mt-5 space-y-2 border-t border-line pt-4">
-                  {cap.items.map((item) => (
-                    <li key={item} className="flex items-center gap-2 font-mono text-[12px] text-ink-dim">
-                      <span className="text-red-blood">▸</span>
-                      {item}
-                    </li>
+      <section className="lg-sides" data-section="attack and evidence">
+        <div className="lg-sides__row lg-sides__top">
+          <h2>What I run</h2>
+          <h2>What it leaves behind</h2>
+        </div>
+        {BOTH_SIDES.map((s) => (
+          <div key={s.technique} className="lg-sides__row">
+            <div>
+              <h3>{s.attack}</h3>
+              <a
+                href={attackUrl(s.technique)}
+                target="_blank"
+                rel="noopener noreferrer external"
+                data-log={`${s.technique} on attack.mitre.org`}
+              >
+                {s.technique}
+                <span className="sr-only"> on attack.mitre.org, opens in a new tab</span>
+              </a>
+            </div>
+            <p>
+              <b>{s.source}</b>
+              {s.evidence}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section data-section="what I do">
+        <div className="lg-in">
+          <h2>What I do</h2>
+          <p className="lg-lead">Three things my week goes on, roughly in order of how much of it they eat.</p>
+          {CAPABILITIES.map((c) => (
+            <div key={c.title} className="lg-cap">
+              <h3>{c.title}</h3>
+              <div>
+                <p>{c.body}</p>
+                <ul>
+                  {c.items.map((item) => (
+                    <li key={item}>{item}</li>
                   ))}
                 </ul>
-              </article>
-            </Reveal>
+              </div>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* ============================ RESEARCH ============================ */}
-      {/* The writeups, the detection library and the ATT&CK board used to be
-          rendered here from local content. They are a site of their own now, so
-          this section introduces them and hands the reader over — the same job
-          the Academy and Services cards do, rather than a second copy of an
-          index that lives elsewhere. No counts: this site cannot recount them
-          from its own files, and a number it cannot back up is exactly what the
-          STATS rule above rules out. */}
-      <section className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8">
-        <Reveal>
-          <SectionHeading
-            index="02 / RESEARCH"
-            title="the published work"
-            sub="Boxes and investigations written up with the dead ends still in, the Sigma rules that came out of them, and a board showing which attacks I've actually gone back and written the detection for."
-          />
-        </Reveal>
-
-        <Reveal>
-          <a
-            href="https://writeups.zephryx.in/"
-            target="_blank"
-            rel="noopener noreferrer external"
-            className="panel clip-corner group flex flex-col gap-8 p-8 transition-all duration-400 hover:-translate-y-1.5 hover:border-red-deep/70 hover:box-glow sm:p-10 lg:flex-row lg:items-center lg:justify-between"
-          >
-            <div className="max-w-2xl">
-              <span className="font-mono text-[11px] tracking-[0.2em] text-red-blood">
-                SIBLING SITE — RESEARCH
-              </span>
-              <p className="mt-4 font-mono text-2xl font-semibold text-ink sm:text-3xl">
-                writeups<span className="text-red-blood">.zephryx.in</span>
-              </p>
-              <p className="mt-4 text-sm leading-relaxed text-ink-dim">
-                Everything I've published about breaking in and catching it, on its own
-                domain so it has room to grow. Each attack is paired with the rule that
-                would have caught it — and where no rule exists yet, the board says so
-                rather than quietly leaving the cell blank.
-              </p>
-
-              <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-                {['writeups', 'detection rules', 'att&ck coverage board', 'search'].map((item) => (
-                  <li key={item} className="flex items-center gap-2 font-mono text-[12px] text-ink-dim">
-                    <span className="text-red-blood">▸</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <span className="inline-flex shrink-0 items-center gap-2 font-mono text-sm text-red-blood">
-              open the research
-              <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden>
-                ↗
-              </span>
-            </span>
-            <span className="sr-only">— leaves zephryx.in, opens in a new tab</span>
-          </a>
-        </Reveal>
+      <section data-section="network">
+        <div className="lg-in">
+          <h2>Where the work lives</h2>
+          <ul className="lg-net">
+            {SITES.map((s) => (
+              <li key={s.href}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer external" data-log={s.title}>
+                  <b>{s.title}</b>
+                  <span>
+                    {s.body}
+                    <em>{s.host}</em>
+                    <span className="sr-only">Opens in a new tab</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
-      {/* ============================= CTA ============================= */}
-      <section className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8">
-        <Reveal>
-          <div className="panel clip-corner scanlines relative overflow-hidden p-10 text-center sm:p-16">
-            <div
-              className="pointer-events-none absolute inset-0 opacity-40"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 0%, rgba(255,45,75,0.18), transparent 60%)',
-              }}
-            />
-            <p className="relative font-mono text-sm text-red-blood">
-              <span className="animate-blink">▌</span> connection_request --from you
+
+      <section data-section="tools">
+        <div className="lg-in">
+          <h2>Tools I&apos;ve shipped</h2>
+          <p className="lg-lead">Small, single-purpose, open source.</p>
+          <ul className="lg-tools">
+            {getPublicTools().map((t) => (
+              <li key={t.id}>
+                <Link href={`/arsenal/${t.id}/`} data-log={t.name}>
+                  <span className="lg-tools__head">
+                    <b>{t.name}</b>
+                    <small data-status={t.status}>{t.status}</small>
+                  </span>
+                  <span>{t.tagline}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="lg-report" data-section="contact">
+        <div className="lg-in">
+          <h2 className="lg-js">Here&apos;s the report on you</h2>
+          <noscript>
+            <h2>Get in touch</h2>
+          </noscript>
+          <p className="lg-lead lg-js">
+            Written from what this page just watched you do. It stays in this tab unless you send it to me
+            yourself.
+          </p>
+          {SERVICES_OPEN ? (
+            <p className="lg-lead">
+              I&apos;m taking penetration testing work. Tell me what you&apos;re trying to solve and we&apos;ll
+              figure out if I&apos;m the right fit.
             </p>
-            <h2 className="relative mt-4 font-mono text-3xl font-bold tracking-tight text-ink sm:text-5xl">
-              {SERVICES_OPEN ? (
-                <>
-                  Got something for me to <span className="text-red-blood text-glow">break</span>?
-                </>
-              ) : (
-                <>
-                  Talks, <span className="text-red-blood text-glow">collaboration</span>, research.
-                </>
-              )}
-            </h2>
-            {SERVICES_OPEN ? (
-              <p className="relative mx-auto mt-5 max-w-xl text-ink-dim">
-                A penetration test, someone to sanity-check your detection coverage,
-                or just a talk for your team — tell me what you're actually
-                trying to solve and we'll figure out if I'm the right fit.
-              </p>
-            ) : null}
-            {/* One destination, one button. A second CTA pointing at
-                /handshake/#channels used to be a real shortcut — the socials
-                sat below the form and the mailbox rail. They now lead that
-                page, so the anchor lands within a screen of the top and both
-                buttons went to the same view. The anchor itself stays valid
-                for anyone deep-linking it. */}
-            <div className="relative mt-9 flex justify-center">
-              <Link
-                href="/handshake/"
-                className="clip-tab border border-red-deep bg-red-core px-7 py-3.5 font-mono text-sm font-medium text-void transition-all hover:shadow-[0_0_30px_-4px_rgba(255,45,75,0.8)]"
-              >
-                Contact me
-                <span className="ml-2 text-[11px] text-void/70" aria-hidden>
-                  ./handshake --init
-                </span>
-              </Link>
-            </div>
-          </div>
-        </Reveal>
+          ) : null}
+          <VisitorReport email={CONTACT_ADDRESS}>
+            <Link href="/handshake/" className="lg-btn">
+              Contact me
+            </Link>
+          </VisitorReport>
+        </div>
       </section>
-    </>
+
+      <VisitorLog />
+    </div>
   );
 }

@@ -37,9 +37,9 @@ techniques a tool exercises. The coverage model went with the content it
 reads.
 
 The front page states figures only when it can recount them from this repo's
-own files. That is why the writeup and detection counts are gone from `STATS`
-rather than hardcoded, and why the research section is a card linking out
-instead of a stale copy of an index that lives elsewhere.
+own files. It currently states none about the work: the only numbers on it are
+the visitor's own events. The sibling sites are rows that link out, not stale
+copies of indexes that live elsewhere.
 
 ## Anything a reader might copy gets a copy control
 
@@ -73,13 +73,35 @@ Rules the implementation follows, worth keeping if you extend it:
   dark backdrop. Outside a `.panel` they lose contrast on the light theme, so
   put result colour on the border and keep the text on an ink token.
 
+## The home page logs its visitor
+
+The home page shows visitors their own visit as a SOC would see it: an event
+rail on the right (a bottom sheet below 1024px), a payload box with real
+detection rules, and a report at the end. The owner picked this direction
+("A, Logged") from eight mockups in December 2026.
+
+- **Nothing is sent or stored, and the page says so.** `src/lib/visitorLog.ts`
+  keeps events in memory only. No request, cookie, `localStorage` or analytics
+  may be fed from it. If that ever changes, the sentence on the rail and the one
+  above the report have to change in the same commit.
+- **The rule shown is the rule that ran.** `src/lib/payloadRules.ts` is the only
+  source for both. Input is rendered as text, never as HTML.
+- **Don't stretch ATT&CK.** An event carries a technique only when the visitor's
+  action really is that technique. Ids and names come from `src/lib/attack.ts`.
+- **`BOTH_SIDES` in `src/app/page.tsx` makes claims about real log sources.**
+  Check changes against vendor documentation or a capture. Two that are easy to
+  get wrong: older CAs leave the SAN out of 4886/4887, and Kerberoasting is not
+  only RC4 any more.
+- The rail is dark in both themes. `home.css` moves the shared bar and footer
+  aside with `body:has(.lg-soc)`, so `site-bar` and `site-foot` in `Nav.tsx` and
+  `Footer.tsx` are load-bearing class names.
+- Without JavaScript the page can't see anyone, so everything marked `lg-js` is
+  hidden and a `<noscript>` line says why.
+
 ## Other things worth knowing
 
-- The interactive terminal that used to sit in the homepage hero is gone —
-  replaced by the "Quick Access" cards to the three sibling sites, which in
-  turn gave way to the operator portrait card. Don't resurrect the terminal;
-  if a homepage needs something interactive again, that's a new decision, not
-  a revert.
+- The interactive terminal that used to sit in the homepage hero is gone.
+  Don't resurrect it; see "The home page logs its visitor" for what replaced it.
 - The build is the validator: a malformed ATT&CK id or an unknown technique
   fails `npm run build` rather than shipping a quiet gap.
 - `npm run lint` is not usable — there's no ESLint config, so `next lint` drops
