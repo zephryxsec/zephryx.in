@@ -117,6 +117,34 @@ const MOVED_PREFIXES: ReadonlyArray<{ prefix: string; host: string }> = [
 ];
 
 /**
+ * Placeholder writeups and detections deleted in fc7bf02 (20 August 2026),
+ * before the corpus moved. They exist on no host, so the tree redirect below
+ * sent each of them to a 404 on writeups.zephryx.in. They answer 410 Gone here
+ * instead, in one hop.
+ *
+ * Checked before MOVED_PREFIXES, which would otherwise catch them. Only add a
+ * slug that is retired everywhere: one listed here can never be reached through
+ * an old link again, even if the writeups site publishes it later.
+ */
+const GONE: ReadonlySet<string> = new Set([
+  '/writeups/breaching-the-forest-adcs-esc8',
+  '/writeups/edr-evasion-indirect-syscalls',
+  '/writeups/htb-blackfield-ctf-writeup',
+  '/writeups/hunting-cobalt-strike-jarm-and-sleep',
+  '/writeups/kerberoasting-to-domain-admin',
+  '/writeups/phishing-that-lands-pretext-over-payload',
+  '/detections/adcs-esc8-web-enrollment-relay',
+  '/detections/as-rep-roasting-preauth-disabled',
+  '/detections/cobalt-strike-beacon-jitter-and-pipes',
+  '/detections/dcsync-directory-replication-abuse',
+  '/detections/indirect-syscall-unbacked-callstack',
+  '/detections/kerberoasting-rc4-service-tickets',
+  '/detections/lsass-handle-access-credential-dumping',
+  '/detections/office-child-process-script-interpreter',
+  '/detections/smb-admin-share-remote-execution',
+]);
+
+/**
  * public/_headers only reaches responses served from ASSETS. Responses this
  * Worker builds itself (redirects and /api/* JSON) need the same baseline set
  * explicitly, otherwise they go out with no HSTS, CSP or framing protection.
@@ -178,6 +206,13 @@ export default {
       const target = new URL(moved, url.origin);
       target.search = url.search;
       return redirect(target.toString());
+    }
+
+    if (GONE.has(url.pathname.replace(/\/$/, ''))) {
+      // No file exists at this path, so ASSETS answers with out/404.html and its
+      // _headers. Only the status changes.
+      const page = await env.ASSETS.fetch(new URL(url.pathname, url.origin));
+      return withScriptNonce(request, new Response(page.body, { status: 410, headers: page.headers }));
     }
 
     // Checked after the exact-match table so a specific rename always wins over
