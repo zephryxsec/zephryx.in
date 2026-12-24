@@ -149,7 +149,13 @@ export default function Nav() {
             open ? 'max-h-[32rem] opacity-100' : 'max-h-0 opacity-0'
           }`}
         >
-          <nav className="flex flex-col border-t border-line px-5 py-2 sm:px-8" aria-label="Mobile" aria-hidden={!open}>
+          {/* Scrolls on its own: on a phone held sideways the list is taller than the
+              screen, and the page behind it is locked. */}
+          <nav
+            className="flex max-h-[calc(100dvh-4rem)] flex-col overflow-y-auto overscroll-contain border-t border-line px-5 py-2 sm:px-8"
+            aria-label="Mobile"
+            aria-hidden={!open}
+          >
             {NAV.map((item) => (
               <NavLink
                 key={item.href}

@@ -28,7 +28,7 @@
  * Optional:
  *  - TURNSTILE_SECRET Cloudflare Turnstile secret key
  *  - CONTACT_RL       KV namespace binding for rate limiting
- *  - MAINTENANCE      set to "on" to serve /503/ for every non-API request
+ *  - MAINTENANCE      set to "on" to serve /503/ in place of every page
  */
 
 interface KVLike {
@@ -55,7 +55,7 @@ type Body = {
   email?: unknown;
   subject?: unknown;
   message?: unknown;
-  company?: unknown; // honeypot
+  hp?: unknown; // honeypot
   elapsedMs?: unknown;
   turnstileToken?: unknown;
 };
@@ -117,6 +117,34 @@ const MOVED_PREFIXES: ReadonlyArray<{ prefix: string; host: string }> = [
 ];
 
 /**
+ * Placeholder writeups and detections deleted in fc7bf02 (20 August 2026),
+ * before the corpus moved. They exist on no host, so the tree redirect below
+ * sent each of them to a 404 on writeups.zephryx.in. They answer 410 Gone here
+ * instead, in one hop.
+ *
+ * Checked before MOVED_PREFIXES, which would otherwise catch them. Only add a
+ * slug that is retired everywhere: one listed here can never be reached through
+ * an old link again, even if the writeups site publishes it later.
+ */
+const GONE: ReadonlySet<string> = new Set([
+  '/writeups/breaching-the-forest-adcs-esc8',
+  '/writeups/edr-evasion-indirect-syscalls',
+  '/writeups/htb-blackfield-ctf-writeup',
+  '/writeups/hunting-cobalt-strike-jarm-and-sleep',
+  '/writeups/kerberoasting-to-domain-admin',
+  '/writeups/phishing-that-lands-pretext-over-payload',
+  '/detections/adcs-esc8-web-enrollment-relay',
+  '/detections/as-rep-roasting-preauth-disabled',
+  '/detections/cobalt-strike-beacon-jitter-and-pipes',
+  '/detections/dcsync-directory-replication-abuse',
+  '/detections/indirect-syscall-unbacked-callstack',
+  '/detections/kerberoasting-rc4-service-tickets',
+  '/detections/lsass-handle-access-credential-dumping',
+  '/detections/office-child-process-script-interpreter',
+  '/detections/smb-admin-share-remote-execution',
+]);
+
+/**
  * public/_headers only reaches responses served from ASSETS. Responses this
  * Worker builds itself (redirects and /api/* JSON) need the same baseline set
  * explicitly, otherwise they go out with no HSTS, CSP or framing protection.
@@ -159,6 +187,10 @@ const escapeHtml = (s: string): string =>
 const str = (v: unknown, max: number): string =>
   typeof v === 'string' ? v.trim().slice(0, max) : '';
 
+/** `str` for values that end up in a mail header: no line breaks or control characters. */
+const line = (v: unknown, max: number): string =>
+  typeof v === 'string' ? str(v.replace(/[\p{Cc}\u2028\u2029]+/gu, ' '), max) : '';
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -180,6 +212,13 @@ export default {
       return redirect(target.toString());
     }
 
+    if (GONE.has(url.pathname.replace(/\/$/, ''))) {
+      // No file exists at this path, so ASSETS answers with out/404.html and its
+      // _headers. Only the status changes.
+      const page = await env.ASSETS.fetch(new URL(url.pathname, url.origin));
+      return withScriptNonce(request, new Response(page.body, { status: 410, headers: page.headers }));
+    }
+
     // Checked after the exact-match table so a specific rename always wins over
     // a broad tree move, and before ASSETS so these paths never reach the 404.
     const movedTree = MOVED_PREFIXES.find(
@@ -191,7 +230,8 @@ export default {
       return redirect(target.toString());
     }
 
-    if (env.MAINTENANCE === 'on') {
+    // Pages only: the 503 page still needs its own stylesheet, fonts and scripts.
+    if (env.MAINTENANCE === 'on' && isPagePath(url.pathname)) {
       // Reuse the statically-built /503/ page — including whatever out/_headers
       // applies to it — so the styling and headers stay in one place.
       const page = await env.ASSETS.fetch(new URL('/503/', url.origin));
@@ -293,20 +333,26 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   try {
     const raw = await request.text();
     if (raw.length > LIMITS.bodyBytes) return json({ ok: false, error: 'Payload too large.' }, 413);
-    body = JSON.parse(raw) as Body;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return json({ ok: false, error: 'Malformed request.' }, 400);
+    }
+    body = parsed as Body;
   } catch {
     return json({ ok: false, error: 'Malformed request.' }, 400);
   }
 
-  const name = str(body.name, LIMITS.name);
+  const name = line(body.name, LIMITS.name);
   const email = str(body.email, LIMITS.email);
-  const subject = str(body.subject, LIMITS.subject);
+  const subject = line(body.subject, LIMITS.subject);
   const message = str(body.message, LIMITS.message);
-  const honeypot = str(body.company, 100);
+  const honeypot = str(body.hp, 100);
   const elapsedMs = typeof body.elapsedMs === 'number' ? body.elapsedMs : 0;
 
   // --- silent bot rejection ----------------------------------------------
   if (honeypot.length > 0 || !(elapsedMs >= LIMITS.minElapsedMs)) {
+    // The sender is told it worked, so this line is the only trace of a false positive.
+    console.warn('contact: dropped as a bot', { honeypot: honeypot.length > 0, elapsedMs });
     return json({ ok: true });
   }
 
@@ -332,12 +378,17 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   // --- rate limit (optional, KV-backed) ----------------------------------
   const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
   if (env.CONTACT_RL) {
-    const key = `rl:${ip}`;
-    const count = Number((await env.CONTACT_RL.get(key)) ?? '0');
-    if (count >= LIMITS.rlMax) {
-      return json({ ok: false, error: 'Too many messages. Try again later.' }, 429);
+    // Fails open: a KV outage or a write limit must not cost a genuine message.
+    try {
+      const key = `rl:${ip}`;
+      const count = Number((await env.CONTACT_RL.get(key)) ?? '0');
+      if (count >= LIMITS.rlMax) {
+        return json({ ok: false, error: 'Too many messages. Try again later.' }, 429);
+      }
+      await env.CONTACT_RL.put(key, String(count + 1), { expirationTtl: LIMITS.rlWindowSec });
+    } catch (e) {
+      console.error('rate limit check failed, allowing request', e);
     }
-    await env.CONTACT_RL.put(key, String(count + 1), { expirationTtl: LIMITS.rlWindowSec });
   }
 
   // --- config guard --------------------------------------------------------

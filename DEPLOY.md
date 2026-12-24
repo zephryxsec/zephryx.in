@@ -100,9 +100,9 @@ Redeploy after adding them.
 - **404 — "Endpoint Missing":** automatic. `wrangler.jsonc` sets
   `not_found_handling: "404-page"`, which serves `out/404.html`.
 - **503 — "Server Offline":** set a Worker variable `MAINTENANCE = on` and every
-  non-API request returns the themed `/503/` page with a real HTTP 503 and
-  `Retry-After`. Remove the variable to go live again. The API stays reachable so you
-  can debug during maintenance.
+  page returns the themed `/503/` page with a real HTTP 503 and `Retry-After`. Remove
+  the variable to go live again. The API and static files (styles, fonts, images)
+  stay reachable.
 - **403 — "Access Denied":** the styled page is at **/403/**. 403s come from the WAF,
   so wire it there: **Security → WAF → Custom rules**, and on a *Block* action choose
   **Custom response** with the HTML from `out/403/index.html` (or redirect to `/403/`).

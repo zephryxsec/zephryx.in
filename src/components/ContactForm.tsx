@@ -110,7 +110,7 @@ export default function ContactForm() {
           subject: fields.subject.trim(),
           message: fields.message.trim(),
           // anti-spam signals
-          company: honeypotRef.current?.value ?? '',
+          hp: honeypotRef.current?.value ?? '',
           elapsedMs: Date.now() - mountedAt.current,
         }),
       });
@@ -158,13 +158,16 @@ export default function ContactForm() {
       </div>
 
       <div className="space-y-6 p-6 sm:p-8">
-        {/* honeypot — visually hidden, off the a11y tree, off tab order */}
+        {/* honeypot — visually hidden, off the a11y tree, off tab order. Its id,
+            name and label must not look like anything a browser stores: this was
+            "company" once, Chrome's autofill filled it, and the Worker threw the
+            message away as a bot's. autoComplete="off" does not stop that. */}
         <div aria-hidden className="absolute left-[-9999px] top-[-9999px] h-0 w-0 overflow-hidden">
-          <label htmlFor="company">Company (leave blank)</label>
+          <label htmlFor="hp">Leave this blank</label>
           <input
             ref={honeypotRef}
-            id="company"
-            name="company"
+            id="hp"
+            name="hp"
             type="text"
             tabIndex={-1}
             autoComplete="off"
