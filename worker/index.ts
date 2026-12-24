@@ -80,12 +80,21 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * place a permanent redirect can live.
  *
  * /connect and /contact merged into /handshake — one contact page, not two.
+ *
+ * The pages for three archived scripts were removed from the arsenal. Their
+ * repositories are still public, so an old link lands on the code itself.
  */
 const REDIRECTS: ReadonlyMap<string, string> = new Map([
   ['/connect', '/handshake/'],
   ['/connect/', '/handshake/'],
   ['/contact', '/handshake/'],
   ['/contact/', '/handshake/'],
+  ['/arsenal/subsniper', 'https://github.com/zephryxsec/SubSniper'],
+  ['/arsenal/subsniper/', 'https://github.com/zephryxsec/SubSniper'],
+  ['/arsenal/dirblade', 'https://github.com/zephryxsec/DirBlade'],
+  ['/arsenal/dirblade/', 'https://github.com/zephryxsec/DirBlade'],
+  ['/arsenal/mac-switch', 'https://github.com/zephryxsec/Mac-switch'],
+  ['/arsenal/mac-switch/', 'https://github.com/zephryxsec/Mac-switch'],
 ]);
 
 /**
