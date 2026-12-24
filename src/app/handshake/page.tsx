@@ -3,7 +3,7 @@ import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
 import ContactForm from '@/components/ContactForm';
 import CopyValue from '@/components/CopyValue';
-import { DISCLOSURE_ADDRESS, MAILBOXES, SITE, SOCIAL_GROUPS } from '@/lib/site';
+import { DISCLOSURE_ADDRESS, MAILBOXES, SERVICES_OPEN, SOCIAL_GROUPS } from '@/lib/site';
 import { buildMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = buildMetadata({
@@ -32,8 +32,8 @@ export default function ContactPage() {
           </Reveal>
           <Reveal delay={160}>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-dim">
-              A penetration test, a second pair of eyes on your detection coverage, a talk,
-              or you found something in my own stuff — whatever it is, this goes straight to my
+              {SERVICES_OPEN ? 'A penetration test, a' : 'A'} second pair of eyes on your detection
+              coverage, a talk, or you found something in my own stuff — whatever it is, this goes straight to my
               actual inbox, not a shared team queue somewhere. A DM works too — I&apos;m in all the
               usual places, right below.
             </p>
@@ -168,7 +168,7 @@ export default function ContactPage() {
                 </h2>
                 <dl className="mt-4 space-y-3 font-mono text-[13px]">
                   {[
-                    ['engagements', '1–2 business days'],
+                    ...(SERVICES_OPEN ? [['engagements', '1–2 business days']] : []),
                     ['disclosure', 'within 72 hours'],
                     ['everything else', 'when I surface'],
                   ].map(([k, v]) => (

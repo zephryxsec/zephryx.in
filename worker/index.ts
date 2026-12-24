@@ -8,9 +8,9 @@
  *
  * wrangler.jsonc sets run_worker_first: true, so every request reaches fetch()
  * below. Anything that isn't /api/*, a redirect or a maintenance response falls
- * straight through to env.ASSETS.fetch(), which serves the static build
- * (including the automatic out/404.html for unmatched routes, and applies
- * out/_headers).
+ * through to env.ASSETS.fetch(), which serves the static build (including the
+ * automatic out/404.html for unmatched routes, and applies out/_headers). HTML
+ * gets a per-response script nonce on the way out, see withScriptNonce().
  *
  * Security posture for /api/contact (mirrors the previous Pages Function):
  *  - same-origin only (Origin/Referer checked against the deployment host)
@@ -112,6 +112,8 @@ const MOVED_PREFIXES: ReadonlyArray<{ prefix: string; host: string }> = [
   { prefix: '/matrix', host: 'https://writeups.zephryx.in' },
   { prefix: '/search', host: 'https://writeups.zephryx.in' },
   { prefix: '/feed.xml', host: 'https://writeups.zephryx.in' },
+  // The cheatsheet library: the index and every PDF kept its path on the academy.
+  { prefix: '/cheatsheets', host: 'https://academy.zephryx.in' },
 ];
 
 /**
@@ -196,12 +198,72 @@ export default {
       const headers = new Headers(page.headers);
       headers.set('retry-after', '3600');
       headers.set('cache-control', 'no-store');
-      return new Response(page.body, { status: 503, headers });
+      return withScriptNonce(request, new Response(page.body, { status: 503, headers }));
     }
 
-    return env.ASSETS.fetch(request);
+    return servePage(request, env, url);
   },
 };
+
+/* --------------------------------------------------------- assets: CSP nonce */
+
+/**
+ * The script-src that public/_headers ships. The Worker swaps it for a
+ * per-response nonce on HTML. If _headers is edited so this exact text is no
+ * longer there, the response passes through untouched with the policy it had,
+ * never half-rewritten.
+ */
+const STATIC_SCRIPT_SRC = "script-src 'self' 'unsafe-inline'";
+
+/** A path that is a page (no file extension), as opposed to a hashed asset. */
+const isPagePath = (pathname: string): boolean =>
+  !pathname.startsWith('/_next/') && !/\.[a-z0-9]{2,11}$/i.test(pathname);
+
+function newNonce(): string {
+  let bin = '';
+  for (const b of crypto.getRandomValues(new Uint8Array(16))) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+/**
+ * A nonce only matches the body it was issued with, so a page must never be
+ * revalidated into a 304: the browser would keep the old body under a new
+ * header. Conditional headers are dropped here, validators in withScriptNonce.
+ */
+async function servePage(request: Request, env: Env, url: URL): Promise<Response> {
+  let upstream = request;
+  if (isPagePath(url.pathname) && (request.headers.has('if-none-match') || request.headers.has('if-modified-since'))) {
+    const headers = new Headers(request.headers);
+    headers.delete('if-none-match');
+    headers.delete('if-modified-since');
+    upstream = new Request(request, { headers });
+  }
+  return withScriptNonce(request, await env.ASSETS.fetch(upstream));
+}
+
+/**
+ * Gives an HTML response a fresh nonce on every <script> and in its CSP, so the
+ * policy a browser sees has no 'unsafe-inline' for scripts. Anything that is
+ * not HTML comes back as it was.
+ */
+async function withScriptNonce(request: Request, res: Response): Promise<Response> {
+  const csp = res.headers.get('content-security-policy');
+  const isHtml = (res.headers.get('content-type') ?? '').includes('text/html');
+  if (!isHtml || !csp?.includes(STATIC_SCRIPT_SRC) || res.headers.has('content-encoding')) return res;
+
+  const nonce = newNonce();
+  const headers = new Headers(res.headers);
+  headers.set('content-security-policy', csp.replace(STATIC_SCRIPT_SRC, `script-src 'self' 'nonce-${nonce}'`));
+  headers.delete('etag');
+  headers.delete('last-modified');
+  headers.delete('content-length');
+  if (headers.get('cache-control') !== 'no-store') headers.set('cache-control', 'private, no-cache');
+
+  const init = { status: res.status, statusText: res.statusText, headers };
+  if (request.method === 'HEAD') return new Response(null, init);
+  const html = (await res.text()).replace(/<script(?=[\s>])(?![^>]*\snonce=)/gi, `<script nonce="${nonce}"`);
+  return new Response(html, init);
+}
 
 async function handleContact(request: Request, env: Env): Promise<Response> {
   // --- origin check -------------------------------------------------------
@@ -360,8 +422,11 @@ async function domainAcceptsMail(email: string): Promise<boolean> {
       `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${type}`,
       { headers: { accept: 'application/dns-json' }, signal: controller.signal },
     );
-    if (!res.ok) return false;
-    const data = (await res.json()) as { Answer?: unknown[] };
+    // Only a real answer may turn a visitor away. A resolver error is not one.
+    if (!res.ok) throw new Error(`resolver http ${res.status}`);
+    const data = (await res.json()) as { Answer?: unknown[]; Status?: number };
+    if (data.Status === 3) return false; // NXDOMAIN
+    if (data.Status !== 0) throw new Error(`resolver rcode ${data.Status}`);
     return Array.isArray(data.Answer) && data.Answer.length > 0;
   };
 
@@ -370,7 +435,8 @@ async function domainAcceptsMail(email: string): Promise<boolean> {
     if (await hasRecords('A')) return true;
     if (await hasRecords('AAAA')) return true;
     return false;
-  } catch {
+  } catch (e) {
+    console.error('dns check failed, allowing request', e);
     return true;
   } finally {
     clearTimeout(timeout);

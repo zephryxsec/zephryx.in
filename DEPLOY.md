@@ -49,7 +49,7 @@ Everything else (assets directory, 404 handling, the `ASSETS` binding) comes fro
 `wrangler.jsonc` in the repo — no dashboard config needed.
 
 Deploy → you get a `https://zephryx-in.<subdomain>.workers.dev` URL. Open it and click
-through every page and the terminal.
+through every page.
 
 ---
 
@@ -155,59 +155,8 @@ Test maintenance mode: `npx wrangler dev --var MAINTENANCE:on`
 
 ---
 
-## 8. Adding a writeup
+## 8. Adding a writeup, detection or cheatsheet
 
-Drop a Markdown file in `content/writeups/<lowercase-kebab-slug>.md`:
-
-```markdown
----
-title: 'Your Title'
-date: '2026-08-07'
-category: 'Research'      # CTF | Research | Detection | Tradecraft
-difficulty: 'Medium'      # Easy | Medium | Hard | Insane
-techniques: ['T1558.003'] # optional — ATT&CK IDs, drives the /matrix coverage board
-tags: ['active-directory', 'kerberos']
-excerpt: 'One or two sentences shown on cards and used as the meta description.'
----
-
-## Your content in Markdown
-```
-
-That's the whole job. The home page's **latest writeups** section is derived from
-`date:` at build time and always shows the three newest files — there is no flag to
-set and nothing to edit by hand. `/writeups`, the sitemap and `/feed.xml` pick the
-file up from the same read, so a new post lands everywhere at once. Date it in the
-future and it simply sits at the top the moment it builds, so publish-by-backdating
-works but scheduling does not.
-
-Raw HTML inside Markdown is intentionally stripped at render time (XSS-safe). Commit,
-push, and Cloudflare rebuilds automatically.
-
----
-
-## 9. Adding a cheatsheet
-
-Cheatsheets are static PDFs plus a metadata file — no database, same "commit and push"
-model as everything else on the site.
-
-1. Drop the PDF in `public/cheatsheets/<lowercase-kebab-name>.pdf`.
-2. Add a matching Markdown file in `content/cheatsheets/<lowercase-kebab-slug>.md`:
-
-```markdown
----
-title: 'Active Directory Attack Quick Reference'
-date: '2026-08-13'
-category: 'Active Directory'   # Active Directory | Cloud | Web | Network | Forensics | Malware | Tools | General
-featured: true                 # surfaces on the home page, if it ever gets a slot
-tags: ['active-directory', 'kerberos', 'enumeration']
-excerpt: 'One-page reference for common AD enumeration and abuse commands.'
-file: 'active-directory-attack-quick-reference.pdf'   # filename only, must exist under public/cheatsheets/
----
-```
-
-No body content is needed — the file's `file:` field is what gets linked, and the
-excerpt is what shows on the card. The build fails if `file:` doesn't point at a real
-PDF in `public/cheatsheets/`, so a broken link can't ship. File size shown on the card
-is read from the PDF on disk at build time, not from frontmatter.
-
-Commit, push, and Cloudflare rebuilds automatically.
+Not here. Writeups and detections go in the `zephryx-writeups` repo, cheatsheets and
+guides in `zephryx-academy`. The Worker redirects the old paths on this domain, so a page
+added at one of them here would never be reached.

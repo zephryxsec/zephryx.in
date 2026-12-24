@@ -1,17 +1,32 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { ImageResponse } from 'next/og';
+import { techniqueName } from '@/lib/attack';
 import { SERVICES_OPEN, SITE } from '@/lib/site';
 
 /**
- * Static social-preview card. No dynamic params, so `output: 'export'` bakes
- * this into a plain PNG at build time — Next wires the og:image / twitter:image
- * tags into every page automatically, no manual metadata.images needed.
+ * Static share card: the home page in one picture, headline on the left and
+ * the event rail on the right. `output: 'export'` bakes it into a PNG at build
+ * time. The font is read from the repo because next/og can't use next/font.
  */
 export const alt = `${SITE.name} — ${SITE.craft}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const dynamic = 'force-static';
 
-export default function OgImage() {
+const font = (weight: 400 | 700) =>
+  readFile(path.join(process.cwd(), `src/assets/share-card/jetbrains-mono-latin-${weight}-normal.woff`));
+
+/** What the log on the home page looks like once somebody pokes at it. */
+const ROWS = [
+  { message: 'JNDI lookup attempt', technique: 'T1190', alert: true },
+  { message: 'Path traversal attempt', technique: 'T1190', alert: true },
+  { message: 'Session opened', technique: 'T1594', alert: false },
+] as const;
+
+export default async function OgImage() {
+  const [regular, bold] = await Promise.all([font(400), font(700)]);
+
   return new ImageResponse(
     (
       <div
@@ -19,142 +34,74 @@ export default function OgImage() {
           width: '100%',
           height: '100%',
           display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
           backgroundColor: '#06070a',
-          backgroundImage:
-            'linear-gradient(rgba(255,45,75,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,45,75,0.09) 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-          position: 'relative',
+          color: '#e8ebef',
+          fontFamily: 'JetBrains Mono',
         }}
       >
-        {/* vignette */}
         <div
           style={{
-            position: 'absolute',
-            inset: 0,
+            width: 790,
             display: 'flex',
-            background:
-              'radial-gradient(ellipse 90% 80% at 50% 45%, transparent 25%, rgba(6,7,10,0.75) 100%)',
-          }}
-        />
-
-        {/* terminal chrome bar */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 44,
-            left: 64,
-            right: 64,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '10px 16px',
-            border: '1px solid #1c2230',
-            background: 'rgba(10,12,17,0.7)',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            padding: '60px 0 60px 64px',
           }}
         >
-          <div style={{ width: 10, height: 10, borderRadius: 999, background: '#ff2d4b', display: 'flex' }} />
-          <div style={{ width: 10, height: 10, borderRadius: 999, background: '#ffb020', display: 'flex' }} />
-          <div style={{ width: 10, height: 10, borderRadius: 999, background: '#29d391', display: 'flex' }} />
-          <div style={{ marginLeft: 14, color: '#5c6675', fontSize: 20, display: 'flex' }}>
-            zephryx@ops — /bin/zsh
+          <div style={{ display: 'flex', fontSize: 28, fontWeight: 700 }}>{SITE.domain}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', fontSize: 84, fontWeight: 700, lineHeight: 1.06, letterSpacing: -3 }}>
+            <span>Open my site.</span>
+            <span style={{ color: '#ff2d4b' }}>I&apos;ll log it.</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', fontSize: 25, lineHeight: 1.5, color: '#98a1af' }}>
+            <span style={{ color: '#e8ebef', fontWeight: 700 }}>{SITE.name}</span>
+            <span>{SITE.craft}</span>
+            {SERVICES_OPEN ? <span>Taking penetration testing work</span> : null}
           </div>
         </div>
 
-        {/* status pill */}
         <div
           style={{
+            width: 410,
             display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            border: '1px solid #1c2230',
-            background: 'rgba(10,12,17,0.7)',
-            padding: '8px 18px',
-            color: '#98a1af',
-            fontSize: 22,
-            marginBottom: 28,
+            flexDirection: 'column',
+            backgroundColor: '#0a0c11',
+            borderLeft: '1px solid #1c2230',
           }}
         >
-          <div style={{ width: 9, height: 9, borderRadius: 999, background: '#29d391', display: 'flex' }} />
-          {SERVICES_OPEN ? 'AVAILABLE FOR PENETRATION TESTING WORK' : 'RESEARCH & LAB WORK'}
-        </div>
-
-        {/* wordmark */}
-        <div
-          style={{
-            display: 'flex',
-            fontSize: 148,
-            fontWeight: 700,
-            color: '#e8ebef',
-            letterSpacing: -4,
-            lineHeight: 1,
-          }}
-        >
-          <span style={{ color: '#ff2d4b', display: 'flex' }}>{SITE.name}</span>
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            marginTop: 26,
-            fontSize: 30,
-            color: '#98a1af',
-          }}
-        >
-          {SITE.craft}
-        </div>
-
-        {/* footer wordmark */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 44,
-            left: 64,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            fontSize: 24,
-            color: '#5c6675',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              width: 34,
-              height: 34,
-              alignItems: 'center',
-              justifyContent: 'center',
-              border: '1px solid rgba(143,13,36,0.6)',
-              background: 'rgba(74,10,23,0.2)',
-              color: '#ff2d4b',
-              fontWeight: 700,
-              fontSize: 18,
-            }}
-          >
-            Z
+          <div style={{ display: 'flex', padding: '60px 32px 32px', fontSize: 26, fontWeight: 700 }}>
+            What I can see
           </div>
-          <span>
-            {SITE.handle}
-            <span style={{ color: '#ff2d4b' }}>.in</span>
-          </span>
-        </div>
-
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 44,
-            right: 64,
-            display: 'flex',
-            fontSize: 22,
-            color: '#5c6675',
-          }}
-        >
-          assume breach · report · remediate · repeat
+          {ROWS.map((r) => (
+            <div
+              key={r.message}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '22px 32px',
+                borderTop: '1px solid #1c2230',
+                backgroundColor: r.alert ? '#8f0d24' : '#0a0c11',
+                color: r.alert ? '#ffffff' : '#98a1af',
+                fontSize: 22,
+                lineHeight: 1.45,
+              }}
+            >
+              <span>{r.message}</span>
+              <span style={{ fontSize: 17, color: r.alert ? '#f3c3cb' : '#7d8796' }}>
+                {`${r.technique} ${techniqueName(r.technique)}`}
+              </span>
+            </div>
+          ))}
+          <div style={{ display: 'flex', borderTop: '1px solid #1c2230' }} />
         </div>
       </div>
     ),
-    { ...size },
+    {
+      ...size,
+      fonts: [
+        { name: 'JetBrains Mono', data: regular, weight: 400, style: 'normal' },
+        { name: 'JetBrains Mono', data: bold, weight: 700, style: 'normal' },
+      ],
+    },
   );
 }

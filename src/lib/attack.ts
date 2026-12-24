@@ -13,8 +13,9 @@
  * from writeup and detection frontmatter, and backing the /matrix/ board — moved
  * to writeups.zephryx.in along with the content it reads. What stays is the
  * lookup half, which the arsenal pages use to label the techniques a tool
- * exercises. Keep the two catalogues in step if a tool cites a technique the
- * other site has not catalogued yet.
+ * exercises, and the home page uses to label what its visitor log notices. Keep
+ * the two catalogues in step if a tool cites a technique the other site has not
+ * catalogued yet.
  */
 
 export type Tactic = {
@@ -49,7 +50,14 @@ export type Technique = {
 export const TECHNIQUES: readonly Technique[] = [
   /* ---- Reconnaissance ---- */
   { id: 'T1595', name: 'Active Scanning', tacticId: 'TA0043' },
+  { id: 'T1595.003', name: 'Active Scanning: Wordlist Scanning', tacticId: 'TA0043' },
   { id: 'T1589', name: 'Gather Victim Identity Information', tacticId: 'TA0043' },
+  { id: 'T1589.002', name: 'Gather Victim Identity Information: Email Addresses', tacticId: 'TA0043' },
+  { id: 'T1590.002', name: 'Gather Victim Network Information: DNS', tacticId: 'TA0043' },
+  { id: 'T1593', name: 'Search Open Websites/Domains', tacticId: 'TA0043' },
+  { id: 'T1593.001', name: 'Search Open Websites/Domains: Social Media', tacticId: 'TA0043' },
+  { id: 'T1593.003', name: 'Search Open Websites/Domains: Code Repositories', tacticId: 'TA0043' },
+  { id: 'T1594', name: 'Search Victim-Owned Websites', tacticId: 'TA0043' },
   { id: 'T1598', name: 'Phishing for Information', tacticId: 'TA0043' },
 
   /* ---- Resource Development ---- */
@@ -145,8 +153,13 @@ export const TECHNIQUES: readonly Technique[] = [
 
 const BY_ID = new Map(TECHNIQUES.map((t) => [t.id, t]));
 
-/** attack.mitre.org URL for a technique or sub-technique id. */
+/**
+ * attack.mitre.org URL for a technique or sub-technique id. Only server
+ * components call this, so an id that is not in the catalogue fails the build
+ * instead of shipping a bare id or a dead link.
+ */
 export function attackUrl(id: string): string {
+  if (!BY_ID.has(id)) throw new Error(`Unknown ATT&CK technique "${id}": add it to src/lib/attack.ts or fix the id.`);
   return `https://attack.mitre.org/techniques/${id.replace('.', '/')}/`;
 }
 /** Technique name lookup, used to render ids on the arsenal pages. */
