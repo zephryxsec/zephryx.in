@@ -66,7 +66,7 @@ export default function ArsenalPage() {
           <SectionHeading
             index="01 / TOOLING"
             title="stuff I've shipped"
-            sub="Built because doing the same check by hand a third time got old."
+            sub="A rule checker and a rule pack. Both are free to clone, run and pick apart."
           />
         </Reveal>
 
