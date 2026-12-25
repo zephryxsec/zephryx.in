@@ -63,7 +63,7 @@ tests/fixtures/missing_falsepositives.yml
 
 8 rule(s) across 8 file(s) — 3 error(s), 4 warning(s), 1 info`,
       note:
-        "That's a real run on the broken rules in its own test folder. A clean result means a rule is well formed, not that it works: the first DCSync rule in KillChainSigma passed this and could never fire.",
+        "That's a real run, from a clone of the repo, on the broken rules in its test folder. A clean result means a rule is well formed, not that it works: the first DCSync rule in KillChainSigma passed this and could never fire.",
     },
   },
   {

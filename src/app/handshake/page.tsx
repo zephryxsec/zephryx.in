@@ -24,6 +24,12 @@ export default function ContactPage() {
         </p>
       </section>
 
+      {/* Without JavaScript the browser would put the message in the address bar
+          and send it nowhere, so the form is hidden. */}
+      <noscript>
+        <style>{'.pg-write{display:none!important}'}</style>
+        <p className="pg-hero">The form needs JavaScript. The addresses below work without it.</p>
+      </noscript>
       <ContactForm />
 
       <section className="pg-row">

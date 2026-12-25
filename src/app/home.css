@@ -6,12 +6,6 @@
    Below 1080px the inspector becomes a strip at the bottom of the screen.
    ============================================================ */
 
-:root { --hx-g: clamp(20px, 3.5vw, 56px); }
-
-/* The page runs edge to edge, so the shared bar and footer follow it here. */
-body:has(.hx) :is(.site-bar__in, .site-foot__in) { max-width: none; padding-inline: var(--hx-g); }
-body:has(.hx) .site-foot { margin-top: 0; }
-
 .hx { --hx-col: 104px; font-size: 17px; line-height: 1.65; }
 .hx :is(h1, h2, h3) { font-family: var(--font-mono); letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
 .hx h2 { font-size: clamp(28px, 3.7vw, 54px); font-weight: 800; overflow-wrap: anywhere; }

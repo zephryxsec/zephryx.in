@@ -5,12 +5,12 @@ import { DISCLOSURE_ADDRESS, FOOTER_LINKS, NAV, NETWORK, SITE, SOCIAL_GROUPS } f
 const HEADING = 'mb-3 font-mono text-[15px] font-semibold text-ink';
 const LINK = 'inline-block py-1 font-mono text-[14.5px] text-ink-dim transition-colors hover:text-red-blood';
 
-/** `site-foot` and `site-foot__in` are the hooks home.css uses to line the footer up with the home page. */
+/** `site-foot__in` takes the page gutter from globals.css. */
 export default function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="site-foot mt-32 border-t border-line">
-      <div className="site-foot__in mx-auto max-w-7xl px-5 py-14 sm:px-8">
+    <footer className="border-t border-line">
+      <div className="site-foot__in py-14">
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-x-8 gap-y-10">
           <div>
             <p className="font-mono text-[17px] font-bold tracking-tight text-ink">{SITE.domain}</p>

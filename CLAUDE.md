@@ -70,8 +70,8 @@ Rules the implementation follows, worth keeping if you extend it:
   back to a hidden textarea outside secure contexts. It is verified against the
   CSP in `public/_headers` — re-check if that policy tightens.
 - Accent green and amber (`--color-signal`, `--color-warn`) are tuned for the
-  dark backdrop. Outside a `.panel` they lose contrast on the light theme, so
-  put result colour on the border and keep the text on an ink token.
+  dark backdrop and get darker values on the light theme. Put result colour on
+  the border and keep the text on an ink token.
 
 ## The home page is a hexdump of itself
 
@@ -97,13 +97,27 @@ git history (#79).
   only RC4 any more.
 - `LEFTOVER` is a small XOR puzzle. Don't write its answer in the repo, which is
   public. If you change it, solve it once before shipping.
-- `home.css` lines the shared bar and footer up with the full-width page through
-  `body:has(.hx)`, so `site-bar__in`, `site-foot` and `site-foot__in` in
-  `Nav.tsx` and `Footer.tsx` are load-bearing class names.
 - Everything is server-rendered. Without JavaScript the inspector and copy
   buttons (`hx-js`) are hidden and the plain portrait is shown.
 - In-page `#hash` links must be `next/link`, not a plain `<a>`. The router ignores
   history entries it didn't create, so Back from another page would do nothing.
+
+## The other pages
+
+About, Tools, each tool, Contact, the disclosure policy and the error pages share
+`src/app/pages.css` (prefix `pg-`): a section's name on the left, its content on
+the right, and one red block at the end. The hexdump stays on the home page.
+
+- **Show real things, never staged ones.** `ToolProof` prints `run` and `results`
+  from `src/lib/arsenal.ts`. Paste real output from a real run, and say when a
+  result is not tested. When a tool's output changes, run it again.
+- `ServerAnswer` on the error pages asks for the same address again and prints the
+  status and headers it really got. Don't replace it with written log lines.
+- The panel beside the contact form prints the same object the form sends
+  (`payload()` in `ContactForm.tsx`). A new field must go through `payload()`, and
+  if the Worker starts adding something to the mail, the text there must say so.
+- `--hx-g` in `globals.css` is the page gutter. The bar and the footer use it too.
+- No `$` prompts, window dots, blinking cursors, glitch text or skill percentages.
 
 ## Other things worth knowing
 
@@ -116,8 +130,7 @@ git history (#79).
   that exact text with a per-response nonce (`withScriptNonce` in
   `worker/index.ts`), so edit the two together. Page revalidation is off for the
   same reason: a 304 would pair an old body with a new nonce.
-- Accents are redefined for dark surfaces on the light theme in `.panel`
-  (`globals.css`). A new dark surface needs the same, and axe can't see it: it
-  skips text on a gradient.
+- No surface stays dark on the light theme any more. If you add one, set the
+  accent tokens back to their dark values inside it.
 - `npm run lint` is not usable — there's no ESLint config, so `next lint` drops
   into an interactive setup prompt. Use `npx tsc --noEmit` plus `npm run build`.

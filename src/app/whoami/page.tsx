@@ -186,9 +186,9 @@ export default function WhoamiPage() {
           <h2>Rules I stick to</h2>
           <p>Without these, the offensive half of this is just a different word for the same crime.</p>
         </header>
-        <ol className="pg-list">
+        <ol className="pg-list pg-list--num">
           {ROE.map((rule, i) => (
-            <li key={rule} style={{ gridTemplateColumns: '2em minmax(0, 1fr)' }}>
+            <li key={rule}>
               <b>{i + 1}</b>
               <p>{rule}</p>
             </li>

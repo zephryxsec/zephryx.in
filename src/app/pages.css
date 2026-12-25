@@ -3,14 +3,9 @@
    its hexdump: that idea belongs to the home page only. Prefix `pg-`.
    ============================================================ */
 
-:root { --hx-g: clamp(20px, 3.5vw, 56px); }
-
-body:has(.pg) :is(.site-bar__in, .site-foot__in) { max-width: none; padding-inline: var(--hx-g); }
-body:has(.pg) .site-foot { margin-top: 0; }
-
 .pg { padding-top: 64px; font-size: 17px; line-height: 1.65; }
 .pg :is(h1, h2, h3) { font-family: var(--font-mono); text-wrap: balance; }
-.pg h1 { font-size: clamp(44px, 7.3vw, 116px); font-weight: 800; line-height: 0.95; letter-spacing: -0.05em; }
+.pg h1 { font-size: clamp(min(44px, 11vw), 7.3vw, 116px); font-weight: 800; line-height: 0.95; letter-spacing: -0.05em; }
 .pg h2 { font-size: clamp(26px, 2.7vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
 .pg h3 { font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
 .pg p { max-width: 64ch; color: var(--color-ink-dim); }
@@ -38,6 +33,7 @@ body:has(.pg) .site-foot { margin-top: 0; }
 .pg-list > li:last-child { padding-bottom: 0; }
 .pg-list b { font: 600 15px/1.8 var(--font-mono); color: var(--color-red-blood); }
 .pg-list h3 + p { margin-top: 6px; }
+.pg-list--num > li { grid-template-columns: 2em minmax(0, 1fr); }
 
 .pg-btn { display: inline-flex; align-items: center; min-height: 50px; padding: 12px 22px; background: var(--color-red-core); color: var(--color-void); font: 700 16px/1.4 var(--font-mono); cursor: pointer; }
 .pg-btn:hover { background: var(--color-red-blood); }
@@ -73,6 +69,19 @@ body:has(.pg) .site-foot { margin-top: 0; }
 .pg .pg-note { margin-top: 18px; }
 .pg-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; font: 15px/1.6 var(--font-mono); }
 
+/* ---- Disclosure policy ---- */
+.pg-cmd--hero { width: fit-content; max-width: 100%; margin-top: 34px; gap: 10px 28px; }
+.pg-cmd--hero code { font-size: clamp(17px, 1.7vw, 24px); }
+.pg-cmd--hero a:hover code { color: var(--color-red-blood); }
+.pg-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 36px clamp(24px, 4vw, 64px); }
+.pg-two li { padding: 11px 0; border-top: 1px solid var(--color-line); color: var(--color-ink-dim); }
+.pg-two h3 { margin-bottom: 12px; }
+.pg .pg-limit { margin-top: 32px; color: var(--color-ink); }
+
+/* ---- 404, 403, 503 ---- */
+.pg .pg-code { font: 800 clamp(110px, 25vw, 400px)/0.8 var(--font-mono); letter-spacing: -0.07em; color: var(--color-red-blood); }
+.pg-hero--error h1 { margin-top: 44px; font-size: clamp(32px, 4.6vw, 72px); line-height: 1.05; }
+
 /* ---- Contact ---- */
 .pg-write { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-bottom: 1px solid var(--color-line); }
 .pg-form { display: grid; gap: 24px; align-content: start; padding: clamp(36px, 4vw, 64px) var(--hx-g); }
@@ -101,9 +110,9 @@ body:has(.pg) .site-foot { margin-top: 0; }
   .pg-me img { order: -1; width: 100%; aspect-ratio: 5 / 4; object-position: 50% 15%; }
 }
 @media (max-width: 639px) {
-  .pg-list > li { grid-template-columns: minmax(0, 1fr); }
+  .pg-list:not(.pg-list--num) > li { grid-template-columns: minmax(0, 1fr); }
   .pg-sym thead, .pg-sym td.is-extra { display: none; }
   .pg-sym tr { display: block; padding: 16px var(--hx-g); border-bottom: 1px solid var(--color-line); }
   .pg-sym tbody :is(th, td) { display: block; padding: 2px 0 !important; border: 0; }
-  .pg-table tbody :is(th, td) { padding-right: 10px; overflow-wrap: anywhere; }
+  .pg-table tbody :is(th, td) { padding-right: 10px; }
 }
