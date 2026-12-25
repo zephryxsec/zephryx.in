@@ -97,17 +97,18 @@ Redeploy after adding them.
 
 ## 5. Custom error pages
 
-- **404 — "Endpoint Missing":** automatic. `wrangler.jsonc` sets
+- **404 — "Nothing at this address":** automatic. `wrangler.jsonc` sets
   `not_found_handling: "404-page"`, which serves `out/404.html`.
-- **503 — "Server Offline":** set a Worker variable `MAINTENANCE = on` and every
+- **503 — "Down for a moment":** set a Worker variable `MAINTENANCE = on` and every
   page returns the themed `/503/` page with a real HTTP 503 and `Retry-After`. Remove
   the variable to go live again. The API and static files (styles, fonts, images)
   stay reachable.
-- **403 — "Access Denied":** the styled page is at **/403/**. 403s come from the WAF,
+- **403 — "Not for you":** the styled page is at **/403/**. 403s come from the WAF,
   so wire it there: **Security → WAF → Custom rules**, and on a *Block* action choose
   **Custom response** with the HTML from `out/403/index.html` (or redirect to `/403/`).
 
-All three share `src/components/ErrorScreen.tsx` — edit copy there.
+All three share `src/components/ErrorScreen.tsx` for the
+layout; the words are in each page. `ServerAnswer` prints the real response headers.
 
 ---
 

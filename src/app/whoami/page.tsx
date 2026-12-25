@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Reveal from '@/components/Reveal';
-import SectionHeading from '@/components/SectionHeading';
 import { SITE } from '@/lib/site';
 import { buildMetadata } from '@/lib/metadata';
+import '../pages.css';
 
 export const metadata: Metadata = buildMetadata({
   title: 'whoami',
@@ -11,8 +10,6 @@ export const metadata: Metadata = buildMetadata({
     "A bit about me — how I got into this, what I actually work on day to day, the tools I reach for, and the rules I don't break for anyone.",
   path: '/whoami/',
 });
-
-/* -------------------------------------------------------------- */
 
 const TIMELINE = [
   {
@@ -39,22 +36,18 @@ const TIMELINE = [
 
 const FOCUS = [
   {
-    tag: 'ATK',
     title: 'Adversary Emulation',
     body: "Replaying a real intrusion chain end to end in the lab — initial access through to the objective — and mapping it to ATT&CK afterward so it's usable, not just a war story.",
   },
   {
-    tag: 'AD',
     title: 'Active Directory',
     body: "Kerberos abuse, ACLs nobody's looked at in years, delegation someone set up for a project that ended in 2021, ADCS setups with ESC1 through ESC8 sitting wide open. I spend a lot of time here.",
   },
   {
-    tag: 'ACC',
     title: 'Initial Access',
     body: "Pretext design for phishing, payload dev, getting past AV/EDR. Honestly the quiet, boring path in usually beats whatever clever exploit I had planned.",
   },
   {
-    tag: 'DEF',
     title: 'Detection Engineering',
     body: "Sigma, KQL hunts, mapping coverage back to ATT&CK. I got tired of reading attacks that nobody ever built a detection for, so now I try to write the rule myself.",
   },
@@ -88,249 +81,133 @@ const ROE = [
   "The report is the point. Getting a shell is just how I back up what it says.",
 ];
 
+function Pairs({ rows, caption }: { rows: ReadonlyArray<[string, string]>; caption: string }) {
+  return (
+    <table className="pg-table">
+      <caption className="sr-only">{caption}</caption>
+      <tbody>
+        {rows.map(([k, v]) => (
+          <tr key={k}>
+            <th scope="row">{k}</th>
+            <td>{v}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export default function WhoamiPage() {
   return (
-    <>
-      {/* ============================ HERO ============================ */}
-      <section className="relative overflow-hidden px-5 pt-32 pb-16 sm:px-8">
-        <div className="mx-auto max-w-5xl">
-          <Reveal>
-            <Link
-              href="/"
-              className="group mb-5 inline-flex items-center gap-2 font-mono text-[13px] text-ink-faint transition-colors hover:text-red-blood"
-            >
-              <span className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
-              cd ..
-            </Link>
-          </Reveal>
-          <Reveal>
-            <p className="mb-5 font-mono text-sm text-ink-dim">
-              <span className="text-red-blood">$</span> cat /etc/operator/identity
-            </p>
-          </Reveal>
+    <div className="pg">
+      <section className="pg-me">
+        <div className="pg-hero">
+          <h1>Decoded</h1>
+          <p className="pg-lede">
+            The home page has me in bytes. Here&apos;s the same person in plain words: {SITE.name}, Zeph to most
+            people, 23, working as a SOC analyst in India.
+          </p>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/whoami/operator.webp" alt={`Illustrated portrait of ${SITE.name} holding a mug`} width={1000} height={1000} />
+      </section>
 
-          <Reveal delay={80}>
-            <h1 className="font-mono text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl">
-              <span className="text-red-blood text-glow">whoami</span>
-              <span className="text-ink-faint"> — the human behind the shell</span>
-            </h1>
-          </Reveal>
+      <section className="pg-row">
+        <header>
+          <h2>Who I am</h2>
+        </header>
+        <div>
+          <p>
+            It started in 8th standard with a shared school-lab login and a lot of free time. Somewhere along the way
+            it turned from a thing I did after homework into an actual career, which still feels a little unreal to
+            say out loud.
+          </p>
+          <p>
+            My passion is penetration testing. It isn&apos;t my job, it&apos;s what I like to do outside it: in labs,
+            on CTF boxes and in bug bounty programs. It started as the thing I did instead of sleeping, and it never
+            stopped being that.
+          </p>
+          <p>
+            The SOC is where I learned what actually gets noticed. So I try not to stop at the shell. If I find a way
+            in, I also want to leave behind something that catches the next person who tries it.
+          </p>
+        </div>
+      </section>
 
-          <Reveal delay={160}>
-            <div className="mt-8 grid gap-6 sm:grid-cols-[auto_1fr] sm:items-start">
-              {/* portrait + id card */}
-              <div className="flex flex-col items-center gap-5 sm:items-start">
-                <div className="panel clip-corner scanlines relative w-56 overflow-hidden sm:w-64">
-                  <img
-                    src="/whoami/operator.webp"
-                    alt={`Portrait of ${SITE.name}`}
-                    width={1000}
-                    height={1000}
-                    className="block h-auto w-full"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-line bg-void/80 px-3 py-2 font-mono text-[10px] tracking-wider text-ink-faint backdrop-blur">
-                    <span>operator.webp</span>
-                    <span className="text-signal">verified</span>
-                  </div>
-                </div>
-
-                <div className="panel clip-corner w-full max-w-xs p-5 font-mono text-[12.5px] leading-relaxed sm:w-64">
-                  <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
-                    <span className="text-ink-faint">// id_card</span>
-                    <span className="flex h-2 w-2">
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-signal" />
-                    </span>
-                  </div>
-                  <dl className="space-y-2">
-                    {[
-                      ['handle', SITE.name],
-                      ['day_job', SITE.dayJob],
-                      ['passion', 'Penetration Testing'],
-                      ['age', '23'],
-                      ['since', '8th standard'],
-                      ['based', 'India · remote'],
-                      ['posture', 'assume breach'],
-                    ].map(([k, v]) => (
-                      <div key={k} className="flex justify-between gap-3">
-                        <dt className="text-ink-faint">{k}</dt>
-                        <dd className="text-right text-ink">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
+      <section className="pg-row">
+        <header>
+          <h2>How it happened</h2>
+          <p>No bootcamp, no single big break. Just years of failing at things until they worked.</p>
+        </header>
+        <ol className="pg-list">
+          {TIMELINE.map((t) => (
+            <li key={t.year}>
+              <b>{t.year}</b>
+              <div>
+                <h3>{t.title}</h3>
+                <p>{t.body}</p>
               </div>
-
-              {/* narrative */}
-              <div className="space-y-5 text-lg leading-relaxed text-ink-dim">
-                <p>
-                  I&apos;m {SITE.name} — Zeph to most people. I&apos;m 23, and I work as a SOC analyst. It started
-                  in 8th standard with a shared school-lab login and a lot of free time, and
-                  somewhere along the way it turned from a thing I did after homework into
-                  an actual career, which still feels a little unreal to say out loud.
-                </p>
-                <p>
-                  My passion is{' '}
-                  <span className="text-ink">penetration testing</span>. It isn&apos;t my job; it&apos;s
-                  what I like to do outside it, in labs, on CTF boxes and in bug bounty programs. It
-                  started as the thing I did instead of sleeping, and it never stopped being that,
-                  which is the honest reason I keep getting better at it.
-                </p>
-                <p>
-                  The SOC is where I learned what actually gets noticed. Most of the detection rules
-                  I publish started
-                  as something I ran on the offensive side first.
-                </p>
-                <p>
-                  I try not to stop at the shell. If I find a way in, I want
-                  to also leave behind something that catches the next person who tries it —
-                  that's really the whole idea behind this site.
-                </p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ========================== TIMELINE ========================== */}
-      <section className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8">
-        <Reveal>
-          <SectionHeading
-            index="01 / ORIGIN"
-            title="how it happened"
-            sub="Nothing dramatic — no bootcamp, no single big break. Just a lot of years of failing at things until they worked."
-          />
-        </Reveal>
-
-        <div className="relative border-l border-line pl-8 sm:pl-10">
-          {TIMELINE.map((t, i) => (
-            <Reveal key={t.title} delay={i * 90}>
-              <div className="relative pb-10 last:pb-0">
-                <span className="absolute -left-[41px] flex h-4 w-4 items-center justify-center sm:-left-[49px]">
-                  <span className="absolute inline-flex h-4 w-4 rounded-full bg-red-blood/20" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-red-blood" />
-                </span>
-                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-red-blood">
-                  {t.year}
-                </span>
-                <h3 className="mt-1 font-mono text-lg font-semibold text-ink">{t.title}</h3>
-                <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-dim">{t.body}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* =========================== FOCUS =========================== */}
-      <section className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8">
-        <Reveal>
-          <SectionHeading
-            index="02 / FOCUS"
-            title="where I actually spend my time"
-            sub="If you gave me a completely free week, this is probably still what I'd be doing."
-          />
-        </Reveal>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          {FOCUS.map((f, i) => (
-            <Reveal key={f.title} delay={i * 80}>
-              <article className="panel clip-corner group h-full p-6 transition-all duration-400 hover:-translate-y-1.5 hover:border-red-deep/70 hover:box-glow">
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center border border-red-deep/50 bg-red-ash/20 font-mono text-xs font-bold tracking-wider text-red-blood">
-                    {f.tag}
-                  </span>
-                  <h3 className="font-mono text-lg font-semibold text-ink">{f.title}</h3>
-                </div>
-                <p className="text-sm leading-relaxed text-ink-dim">{f.body}</p>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ========================= SKILL MATRIX ========================= */}
-      <section className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8">
-        <Reveal>
-          <SectionHeading index="03 / CAPABILITY" title="skill matrix" />
-        </Reveal>
-
-        <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-          {SKILLS.map(([label, detail], i) => (
-            <Reveal key={label} delay={i * 50}>
-              <div className="border-t border-line pt-4 font-mono">
-                <h3 className="text-sm text-ink">{label}</h3>
-                <p className="mt-1.5 text-[12px] text-ink-dim">{detail}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* =========================== STACK =========================== */}
-      <section className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8">
-        <Reveal>
-          <SectionHeading index="04 / TOOLING" title="operating stack" />
-        </Reveal>
-
-        <div className="grid gap-px border border-line bg-line sm:grid-cols-2">
-          {STACK.map(([k, v]) => (
-            <div key={k} className="bg-abyss/80 p-5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-red-blood">{k}</p>
-              <p className="mt-2 font-mono text-sm text-ink-dim">{v}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ============================ ROE ============================ */}
-      <section className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8">
-        <Reveal>
-          <SectionHeading
-            index="05 / ETHICS"
-            title="rules I actually stick to"
-            sub="Without these, the offensive half of this is just a different word for the same crime. I don't bend on any of them."
-          />
-        </Reveal>
-
-        <ol className="space-y-3">
-          {ROE.map((rule, i) => (
-            <Reveal as="li" key={rule} delay={i * 70} className="panel flex items-start gap-4 p-4">
-                <span className="font-mono text-lg font-bold text-red-blood">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="pt-0.5 text-[15px] leading-relaxed text-ink-dim">{rule}</span>
-            </Reveal>
+            </li>
           ))}
         </ol>
       </section>
 
-      {/* ============================ CTA ============================ */}
-      <section className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8">
-        <Reveal>
-          <div className="panel clip-corner flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="font-mono text-xl font-semibold text-ink">There's more if you want it →</h2>
-              <p className="mt-2 text-sm text-ink-dim">
-                The writeups go into a lot more detail than this page does, or just reach out if
-                you want to talk about actually working together.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="https://writeups.zephryx.in/"
-                className="clip-tab border border-red-deep bg-red-core px-6 py-3 font-mono text-sm text-void transition-all hover:shadow-[0_0_30px_-4px_rgba(255,45,75,0.8)]"
-              >
-                ./writeups
-              </Link>
-              <Link
-                href="/handshake/"
-                className="border border-line px-6 py-3 font-mono text-sm text-ink-dim transition-all hover:border-red-deep/70 hover:text-red-blood"
-              >
-                Contact
-              </Link>
-            </div>
-          </div>
-        </Reveal>
+      <section className="pg-row">
+        <header>
+          <h2>Where my time goes</h2>
+          <p>Give me a completely free week and this is probably still what I&apos;d be doing.</p>
+        </header>
+        <ul className="pg-list">
+          {FOCUS.map((f) => (
+            <li key={f.title} style={{ display: 'block' }}>
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+            </li>
+          ))}
+        </ul>
       </section>
-    </>
+
+      <section className="pg-row">
+        <header>
+          <h2>What I work on</h2>
+        </header>
+        <Pairs rows={SKILLS} caption="Skills and what each one covers" />
+      </section>
+
+      <section className="pg-row">
+        <header>
+          <h2>What I work with</h2>
+        </header>
+        <Pairs rows={STACK} caption="Tools I use, by type of work" />
+      </section>
+
+      <section className="pg-row">
+        <header>
+          <h2>Rules I stick to</h2>
+          <p>Without these, the offensive half of this is just a different word for the same crime.</p>
+        </header>
+        <ol className="pg-list pg-list--num">
+          {ROE.map((rule, i) => (
+            <li key={rule}>
+              <b>{i + 1}</b>
+              <p>{rule}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="pg-end">
+        <h2>That&apos;s me. Your turn.</h2>
+        <p>Read how I work in the writeups, or tell me what you&apos;re working on.</p>
+        <div className="pg-actions">
+          <Link href="/handshake/" className="pg-btn">
+            Contact me
+          </Link>
+          <a href="https://writeups.zephryx.in/" className="pg-btn">
+            Read the writeups
+          </a>
+        </div>
+      </section>
+    </div>
   );
 }

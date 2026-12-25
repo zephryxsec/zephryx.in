@@ -87,14 +87,13 @@ export default function Nav() {
           aria-hidden
         />
       ) : null}
-      {/* `site-bar__in` is the hook home.css uses to line the bar up with the
-          full-width home page. */}
+      {/* `site-bar__in` takes the page gutter from globals.css. */}
       <header
-        className={`site-bar fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
           scrolled || open ? 'border-line bg-void' : 'border-transparent'
         }`}
       >
-        <div className="site-bar__in mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
+        <div className="site-bar__in flex h-16 items-center gap-6">
           <Link
             href="/"
             className="mr-auto py-2 font-mono text-[17px] font-bold tracking-tight text-ink"

@@ -2,27 +2,19 @@ import type { Metadata } from 'next';
 import ErrorScreen from '@/components/ErrorScreen';
 
 export const metadata: Metadata = {
-  title: 'Server Offline',
+  title: 'Down for a moment',
   robots: { index: false, follow: false },
 };
 
 export default function ServiceUnavailable() {
   return (
     <ErrorScreen
-      code="503"
-      status="Server Offline"
-      title="The service stepped out. It'll be back."
-      message="The origin is temporarily unavailable — maintenance, deploy, or the edge shedding load. Nothing to exploit here; try again shortly."
-      log={[
-        'GET / HTTP/2',
-        '[*] routing to origin …',
-        '[-] upstream did not answer',
-        '[*] serving cached edge response',
-        '[!] 503 — service unavailable',
-      ]}
+      code={503}
+      title="Down for a moment"
+      message="The site is off for maintenance. Nothing is wrong on your side. Try again in a while."
       actions={[
-        { href: '/', label: 'retry', primary: true },
-        { href: '/handshake/', label: 'contact' },
+        { href: '/', label: 'Try again' },
+        { href: 'https://writeups.zephryx.in/', label: 'Writeups are still up' },
       ]}
     />
   );

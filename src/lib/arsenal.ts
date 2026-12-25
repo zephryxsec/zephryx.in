@@ -20,6 +20,12 @@ export type Tool = {
   repo: string | null;
   /** ATT&CK techniques the tool exercises or defends against. */
   techniques: string[];
+  /** Install command, when it isn't a plain clone. */
+  install?: string;
+  /** A real run, pasted as it was printed. Re-run it before changing a word. */
+  run?: { command: string; output: string; note: string };
+  /** For a rule pack: rule, ATT&CK id, and what it did on recorded attacks. */
+  results?: ReadonlyArray<[rule: string, technique: string, result: string]>;
 };
 
 export const TOOLS: Tool[] = [
@@ -34,6 +40,31 @@ export const TOOLS: Tool[] = [
     status: 'active',
     repo: `${GITHUB}/SigmaWarden`,
     techniques: [],
+    install: 'pip install sigmawarden',
+    run: {
+      command: 'sigmawarden lint tests/fixtures',
+      output: `tests/fixtures/bad_condition.yml
+  error   SW010  condition 'seelction' references 'seelction', which isn't defined in 'detection'
+
+tests/fixtures/bad_logsource.yml
+  warning SW005  logsource product 'windowz' isn't in the known reference — check for a typo
+  warning SW006  logsource category 'proces_creation' isn't in the known reference — check for a typo
+  info    SW012  'falsepositives' is just 'Unknown' — fine as a placeholder, worth revisiting before this ships
+
+tests/fixtures/bad_technique.yml
+  error   SW015  tag 'attack.tX003' looks like an ATT&CK technique reference but isn't formatted as attack.tNNNN or attack.tNNNN.NNN
+  warning SW016  tag 'attack.t1003.099' — T1003.099 isn't a current ATT&CK technique ID (typo, or it's been deprecated/revoked since this reference was last updated)
+
+tests/fixtures/duplicate_id_b.yml
+  error   SW017  'id' 5e9f5f7f-9f9d-4d5e-9f6f-6f9d0a2b31dd is also used by tests/fixtures/duplicate_id_a.yml
+
+tests/fixtures/missing_falsepositives.yml
+  warning SW011  missing 'falsepositives'
+
+8 rule(s) across 8 file(s) — 3 error(s), 4 warning(s), 1 info`,
+      note:
+        "That's a real run, from a clone of the repo, on the broken rules in its test folder. A clean result means a rule is well formed, not that it works: the first DCSync rule in KillChainSigma passed this and could never fire.",
+    },
   },
   {
     id: 'killchainsigma',
@@ -47,6 +78,15 @@ export const TOOLS: Tool[] = [
     status: 'active',
     repo: `${GITHUB}/KillChainSigma`,
     techniques: ['T1558.003', 'T1558.004', 'T1550.002', 'T1021.002', 'T1047', 'T1003.006', 'T1558.001'],
+    results: [
+      ['DCSync', 'T1003.006', 'Fires on all 3 events, once you list your own domain controllers'],
+      ['WMI Execution', 'T1047', 'Fires on all 3 commands'],
+      ['Remote Service Creation', 'T1021.002', 'Fires on one recording, misses 3 services with made-up names'],
+      ['Pass-the-Hash', 'T1550.002', 'Noisy: 16 alerts from 9 recordings, only one labelled pass-the-hash'],
+      ['Kerberoasting', 'T1558.003', 'Not tested, no recording'],
+      ['AS-REP Roasting', 'T1558.004', 'Not tested, no recording'],
+      ['Golden Ticket', 'T1558.001', 'Not tested, and may miss a real one'],
+    ],
   },
 ];
 
