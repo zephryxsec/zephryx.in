@@ -9,9 +9,9 @@ The writeups, detection rules and ATT&CK board live on
 started here, and their old addresses still redirect.
 
 I wanted it to actually feel like it belongs to someone who loves breaking into things
-and also has to catch it, so the homepage logs you while you read it. Every section you
-open, link you hover and payload you try shows up as an event, and you get the report at
-the end. It all stays in your tab.
+and also has to catch it, so the homepage is a hexdump of itself. Every line sits at its
+real byte offset, pointing at any text shows the bytes behind it, and my portrait is drawn
+with the bytes of its own image file. There's a small XOR puzzle at the end.
 
 ## Why it's built the way it is
 
@@ -29,7 +29,7 @@ nonce, and can flip the whole site into maintenance mode if I need it to.
 
 ## What's actually on it
 
-- **`/`** — the page that logs its visitor: live event rail, payload box, report.
+- **`/`** — the hexdump: section table, byte inspector, puzzle.
 - **`/whoami`** — the origin story / skills page.
 - **`/arsenal`** — tools I've released, each with its own page.
 - **`/security`** — my vulnerability disclosure policy, with a proper RFC 9116
@@ -42,9 +42,6 @@ nonce, and can flip the whole site into maintenance mode if I need it to.
 
 Since the whole point of the site is security, it felt wrong to ship it sloppy:
 
-- The home page logs you and keeps it to itself. Events live in memory in your tab: no
-  request, no cookie, no storage. What you type in the payload box is matched there and
-  rendered as plain text, never as HTML.
 - `worker/index.ts` (the contact API) checks same-origin, caps body size and field
   lengths, has a honeypot field plus a time-trap for bots, supports optional
   Turnstile, supports an optional KV-backed rate limit, and HTML-escapes anything
