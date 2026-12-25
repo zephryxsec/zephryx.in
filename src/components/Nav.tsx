@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { NAV, SITE } from '@/lib/site';
 import ThemeToggle from './ThemeToggle';
 
@@ -57,6 +57,7 @@ export default function Nav() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -65,13 +66,26 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close the drawer on route change and on Escape.
+  // Close the drawer on route change, on Escape, and when the screen grows into
+  // the desktop bar (a turned tablet). There the button is hidden, so an open
+  // drawer would leave the page locked with no way to unlock it by touch.
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const onGrow = () => desktop.matches && setOpen(false);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+    desktop.addEventListener('change', onGrow);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      desktop.removeEventListener('change', onGrow);
+    };
+  }, [open]);
 
   // Lock page scroll behind the drawer while it's open so it reads as a
   // modal, not a dropdown — otherwise the page scrolls underneath it.
@@ -100,6 +114,10 @@ export default function Nav() {
       ) : null}
       {/* `site-bar__in` takes the page gutter from globals.css. */}
       <header
+        // Tabbing past the last link would land on the page hidden behind the drawer.
+        onBlur={(e) => {
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        }}
         className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
           scrolled || open ? 'border-line bg-void' : 'border-transparent'
         }`}
@@ -136,6 +154,7 @@ export default function Nav() {
 
             {/* mobile toggle */}
             <button
+              ref={toggleRef}
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
@@ -166,6 +185,10 @@ export default function Nav() {
             className="flex max-h-[calc(100dvh-4rem)] flex-col overflow-y-auto overscroll-contain border-t border-line px-5 py-2 sm:px-8"
             aria-label="Mobile"
             aria-hidden={!open}
+            // The route does not change when the tapped link is the page already open.
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest('a')) setOpen(false);
+            }}
           >
             {NAV.map((item) => (
               <NavLink

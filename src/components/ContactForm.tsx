@@ -131,7 +131,7 @@ export default function ContactForm() {
       if (res.ok && data?.ok) {
         setStatus({
           state: 'ok',
-          msg: 'Sent. I read every message, so expect a reply within a few days.',
+          msg: 'Sent. I read every message myself.',
         });
         setFields({ name: '', email: '', subject: '', message: '' });
         setErrors({});
@@ -262,7 +262,7 @@ export default function ContactForm() {
       <section className="pg-req" aria-labelledby="req-title">
         <div>
           <h2 id="req-title">What this form sends</h2>
-          <pre>{`POST /api/contact\n\n${JSON.stringify(request, null, 2)}`}</pre>
+          <pre tabIndex={0} role="region" aria-labelledby="req-title">{`POST /api/contact\n\n${JSON.stringify(request, null, 2)}`}</pre>
           <p>
             {bytesOf(JSON.stringify(request)).length.toLocaleString('en')} bytes right now, and that&apos;s the whole
             request body. <code>hp</code> is a field people can&apos;t see, and <code>elapsedMs</code> is how long the

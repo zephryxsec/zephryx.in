@@ -146,3 +146,7 @@
 }
 /* A phone held sideways has no height to spare for the strip. */
 @media (max-width: 1079px) and (max-height: 480px) { .hx-ins { display: none; } }
+/* The narrowest folding phones. */
+@media (max-width: 319px) {
+  .hx-struct table { overflow-wrap: anywhere; }
+}

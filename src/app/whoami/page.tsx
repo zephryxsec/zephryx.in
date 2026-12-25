@@ -5,7 +5,7 @@ import { buildMetadata } from '@/lib/metadata';
 import '../pages.css';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'whoami',
+  title: 'About',
   description:
     "A bit about me — how I got into this, what I actually work on day to day, the tools I reach for, and the rules I don't break for anyone.",
   path: '/whoami/',

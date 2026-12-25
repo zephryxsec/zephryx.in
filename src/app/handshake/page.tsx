@@ -7,7 +7,7 @@ import { buildMetadata } from '@/lib/metadata';
 import '../pages.css';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'contact',
+  title: 'Contact',
   description:
     "One place to reach me — everywhere else I post, a contact form that lands in my own inbox, and the mailboxes sorted by what you're writing about.",
   path: '/handshake/',

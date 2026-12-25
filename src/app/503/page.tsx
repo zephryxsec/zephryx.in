@@ -4,6 +4,8 @@ import ErrorScreen from '@/components/ErrorScreen';
 export const metadata: Metadata = {
   title: 'Down for a moment',
   robots: { index: false, follow: false },
+  // The layout's canonical would say this is the home page.
+  alternates: { canonical: null },
 };
 
 export default function ServiceUnavailable() {

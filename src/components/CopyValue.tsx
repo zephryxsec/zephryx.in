@@ -41,7 +41,7 @@ export default function CopyValue({ value, label }: { value: string; label?: str
         type="button"
         onClick={() => void copyText(value).then((ok) => setResult(ok ? 'copied' : 'failed'))}
         aria-label={`Copy ${label ?? value}`}
-        className={`shrink-0 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+        className={`min-h-6 shrink-0 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
           result === 'copied'
             ? 'border-signal/70 text-ink'
             : result === 'failed'
