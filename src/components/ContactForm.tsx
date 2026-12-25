@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /* Mirror the server-side caps so the UI fails fast and identically. */
 const LIMITS = {
@@ -9,6 +9,9 @@ const LIMITS = {
   subject: 120,
   message: 4000,
 } as const;
+
+/* A stalled connection never rejects on its own, and "sending…" would stay up for good. */
+const SUBMIT_TIMEOUT_MS = 20_000;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -19,6 +22,15 @@ type Status =
   | { state: 'error'; msg: string };
 
 type Fields = { name: string; email: string; subject: string; message: string };
+
+const EMPTY: Fields = { name: '', email: '', subject: '', message: '' };
+
+/* Both outlive the component, so a visit to another page and back keeps what was
+   typed. In memory only, like the home page's log: a reload clears it. The open
+   time is kept too, because a restored message can be sent straight away and the
+   Worker drops anything that arrives within 2.5s of `openedAt` as a bot's. */
+let draft: Fields = EMPTY;
+let openedAt = 0;
 
 /* Subject is optional, so it never carries an error. Order matters: a failed
    submit sends focus to the first field in this list that came back bad. */
@@ -39,16 +51,27 @@ function validateField(k: keyof Fields, v: string): string | undefined {
   }
 }
 
-export default function ContactForm() {
-  const [fields, setFields] = useState<Fields>({ name: '', email: '', subject: '', message: '' });
+/** `email` is the address to fall back on when a message can't be delivered. */
+export default function ContactForm({ email }: { email: string }) {
+  const [fields, setFields] = useState<Fields>(draft);
   const [status, setStatus] = useState<Status>({ state: 'idle' });
   const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>({});
   const [touched, setTouched] = useState<Partial<Record<keyof Fields, boolean>>>({});
   const [attempted, setAttempted] = useState(false);
+  /* Until React is listening, a submit would be the browser's own. */
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    openedAt ||= Date.now();
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    draft = fields;
+  }, [fields]);
 
   // Honeypot + time-trap: bots fill hidden fields and submit instantly.
   const honeypotRef = useRef<HTMLInputElement>(null);
-  const mountedAt = useRef<number>(Date.now());
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -104,6 +127,7 @@ export default function ContactForm() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS),
         body: JSON.stringify({
           name: fields.name.trim(),
           email: fields.email.trim(),
@@ -111,7 +135,7 @@ export default function ContactForm() {
           message: fields.message.trim(),
           // anti-spam signals
           hp: honeypotRef.current?.value ?? '',
-          elapsedMs: Date.now() - mountedAt.current,
+          elapsedMs: Date.now() - openedAt,
         }),
       });
 
@@ -124,7 +148,9 @@ export default function ContactForm() {
           state: 'ok',
           msg: 'Transmission received. I read every message — expect a reply within a few days.',
         });
-        setFields({ name: '', email: '', subject: '', message: '' });
+        // Set here as well: if the visitor has already left the page, setFields does nothing.
+        draft = EMPTY;
+        setFields(EMPTY);
         setErrors({});
         setTouched({});
         setAttempted(false);
@@ -133,12 +159,16 @@ export default function ContactForm() {
 
       setStatus({
         state: 'error',
-        msg: data?.error ?? 'Transmission failed. Email me directly at contact@zephryx.in.',
+        msg: data?.error ?? `Transmission failed. Email me directly at ${email}.`,
       });
-    } catch {
+    } catch (e) {
+      // After a timeout the message may still have been delivered, so don't say it wasn't.
+      const timedOut = e instanceof DOMException && e.name === 'TimeoutError';
       setStatus({
         state: 'error',
-        msg: 'Network error. The channel may be offline — reach me at contact@zephryx.in.',
+        msg: timedOut
+          ? `No answer after ${SUBMIT_TIMEOUT_MS / 1000} seconds, so I can't tell if it arrived. Your message is still here: try again, or email ${email}.`
+          : `Network error. The channel may be offline — reach me at ${email}.`,
       });
     }
   };
@@ -146,7 +176,14 @@ export default function ContactForm() {
   const disabled = status.state === 'submitting';
 
   return (
-    <form onSubmit={onSubmit} noValidate className="panel clip-corner scanlines relative overflow-hidden">
+    <form
+      // The default, GET, would put the whole message in the address bar if the
+      // browser ever submitted this itself.
+      method="post"
+      onSubmit={onSubmit}
+      noValidate
+      className="contact-form panel clip-corner scanlines relative overflow-hidden"
+    >
       {/* terminal chrome */}
       <div className="flex items-center gap-2 border-b border-line bg-elevated/70 px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-red-blood/80" />
@@ -275,7 +312,7 @@ export default function ContactForm() {
           </p>
           <button
             type="submit"
-            disabled={disabled}
+            disabled={disabled || !ready}
             className="clip-tab group relative inline-flex items-center gap-2 border border-red-deep bg-red-core px-7 py-3 font-mono text-sm font-medium text-void transition-all duration-300 hover:shadow-[0_0_30px_-4px_rgba(255,45,75,0.8)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {disabled ? (

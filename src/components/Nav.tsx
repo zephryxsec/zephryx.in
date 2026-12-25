@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { NAV, SITE } from '@/lib/site';
 import ThemeToggle from './ThemeToggle';
 
@@ -11,13 +11,11 @@ function NavLink({
   item,
   active,
   className,
-  tabIndex,
   children,
 }: {
   item: { href: string; external: boolean; label: string };
   active: boolean;
   className: string;
-  tabIndex?: number;
   children?: ReactNode;
 }) {
   if (item.external) {
@@ -27,7 +25,6 @@ function NavLink({
         target="_blank"
         rel="noopener noreferrer external"
         className={className}
-        tabIndex={tabIndex}
         data-log={item.label}
       >
         {item.label}
@@ -37,7 +34,7 @@ function NavLink({
     );
   }
   return (
-    <Link href={item.href} aria-current={active ? 'page' : undefined} className={className} tabIndex={tabIndex}>
+    <Link href={item.href} aria-current={active ? 'page' : undefined} className={className}>
       {item.label}
     </Link>
   );
@@ -47,6 +44,7 @@ export default function Nav() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -55,22 +53,38 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close the drawer on route change and on Escape.
+  // Close the drawer on route change.
   useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
 
-  // Lock page scroll behind the drawer while it's open so it reads as a
-  // modal, not a dropdown — otherwise the page scrolls underneath it.
+  // While it's open the drawer is a modal: the page behind it doesn't scroll and
+  // can't be reached with Tab. Only the bar and the drawer stay live.
   useEffect(() => {
     if (!open) return;
+    const abort = new AbortController();
+    const on = { signal: abort.signal };
+
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape') return;
+        setOpen(false);
+        // The link that had focus is about to disappear with the drawer.
+        toggle.current?.focus();
+      },
+      on,
+    );
+    // Turning a tablet sideways can hide the drawer without closing it, which would
+    // leave the page locked with nothing on screen to unlock it.
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', () => setOpen(false), on);
+
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const behind = document.querySelectorAll<HTMLElement>('a[href="#main"], #main, .site-foot');
+    behind.forEach((el) => (el.inert = true));
     return () => {
+      abort.abort();
       document.body.style.overflow = prev;
+      behind.forEach((el) => (el.inert = false));
     };
   }, [open]);
 
@@ -125,6 +139,7 @@ export default function Nav() {
 
             {/* mobile toggle */}
             <button
+              ref={toggle}
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
@@ -145,6 +160,7 @@ export default function Nav() {
         {/* mobile drawer */}
         <div
           id="mobile-nav"
+          inert={!open}
           className={`overflow-hidden bg-void transition-[max-height,opacity] duration-300 lg:hidden ${
             open ? 'max-h-[32rem] opacity-100' : 'max-h-0 opacity-0'
           }`}
@@ -154,14 +170,12 @@ export default function Nav() {
           <nav
             className="flex max-h-[calc(100dvh-4rem)] flex-col overflow-y-auto overscroll-contain border-t border-line px-5 py-2 sm:px-8"
             aria-label="Mobile"
-            aria-hidden={!open}
           >
             {NAV.map((item) => (
               <NavLink
                 key={item.href}
                 item={item}
                 active={isActive(item)}
-                tabIndex={open ? undefined : -1}
                 className={`flex items-center justify-between border-b border-line py-3.5 font-mono text-[16px] last:border-0 ${
                   isActive(item) ? 'text-red-blood' : 'text-ink'
                 }`}

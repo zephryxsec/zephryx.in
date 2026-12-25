@@ -203,8 +203,8 @@ export default function WhoamiPage() {
 
         <div className="relative border-l border-line pl-8 sm:pl-10">
           {TIMELINE.map((t, i) => (
-            <Reveal key={t.title} delay={i * 90}>
-              <div className="relative pb-10 last:pb-0">
+            <Reveal key={t.title} delay={i * 90} className="pb-10 last:pb-0">
+              <div className="relative">
                 <span className="absolute -left-[41px] flex h-4 w-4 items-center justify-center sm:-left-[49px]">
                   <span className="absolute inline-flex h-4 w-4 rounded-full bg-red-blood/20" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-red-blood" />

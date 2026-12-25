@@ -5,7 +5,7 @@ import VisitorLog from '@/components/VisitorLog';
 import VisitorReport from '@/components/VisitorReport';
 import { getPublicTools } from '@/lib/arsenal';
 import { attackUrl } from '@/lib/attack';
-import { MAILBOXES, SERVICES_OPEN, SITE } from '@/lib/site';
+import { CONTACT_ADDRESS, SERVICES_OPEN, SITE } from '@/lib/site';
 import './home.css';
 
 /**
@@ -102,10 +102,6 @@ const SITES = [
     host: 'security.zephryx.in',
   },
 ] as const;
-
-const general = MAILBOXES.find((m) => m.purpose === 'General');
-if (!general) throw new Error('MAILBOXES has no General entry');
-const CONTACT_ADDRESS: string = general.address;
 
 export default function HomePage() {
   return (

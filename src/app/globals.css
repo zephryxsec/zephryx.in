@@ -595,3 +595,47 @@
   border-left-color: #c01030;
   background: rgba(192, 16, 48, 0.045);
 }
+
+/* ============================================================
+   Print and "Save as PDF"
+
+   Browsers drop backgrounds on paper, so every surface, panels included, gets
+   dark ink whichever theme is on screen. .reveal blocks below the fold are still
+   at opacity 0 when the page is printed and would come out blank.
+   ============================================================ */
+
+@media print {
+  :root,
+  :root[data-theme='light'],
+  .panel,
+  :root[data-theme='light'] .panel {
+    color-scheme: light;
+    --color-void: #fff;
+    --color-abyss: #fff;
+    --color-surface: #fff;
+    --color-elevated: #fff;
+    --color-line: #c9cdd5;
+    --color-ink: #14161c;
+    --color-ink-dim: #3b4350;
+    --color-ink-faint: #5b636e;
+    --color-red-ash: #efd2d8;
+    --color-red-blood: #b01e34;
+    --color-red-core: #cf112d;
+    --color-signal: #16704d;
+    --color-warn: #7a5410;
+  }
+  *,
+  *::before,
+  *::after { transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+  .panel { background: none; backdrop-filter: none; clip-path: none; break-inside: avoid; }
+  .text-glow { text-shadow: none; }
+  /* The overlay blend blows out the portrait once it is on white. */
+  .scanlines::after { display: none; }
+  /* Light text, so it needs its red kept. */
+  .bg-red-core { print-color-adjust: exact; }
+  h2, h3 { break-after: avoid; }
+  /* Fixed, so it would repeat over the text of every sheet. */
+  .site-bar { position: static; }
+  .site-bar :is(nav, button) { display: none; }
+}

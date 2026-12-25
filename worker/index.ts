@@ -213,9 +213,8 @@ export default {
     }
 
     if (GONE.has(url.pathname.replace(/\/$/, ''))) {
-      // No file exists at this path, so ASSETS answers with out/404.html and its
-      // _headers. Only the status changes.
-      const page = await env.ASSETS.fetch(new URL(url.pathname, url.origin));
+      // The statically-built /410/ page, with the status it can't set for itself.
+      const page = await env.ASSETS.fetch(new URL('/410/', url.origin));
       return withScriptNonce(request, new Response(page.body, { status: 410, headers: page.headers }));
     }
 

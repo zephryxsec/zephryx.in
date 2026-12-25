@@ -3,7 +3,7 @@ import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
 import ContactForm from '@/components/ContactForm';
 import CopyValue from '@/components/CopyValue';
-import { DISCLOSURE_ADDRESS, MAILBOXES, SERVICES_OPEN, SOCIAL_GROUPS } from '@/lib/site';
+import { CONTACT_ADDRESS, DISCLOSURE_ADDRESS, MAILBOXES, SERVICES_OPEN, SOCIAL_GROUPS } from '@/lib/site';
 import { buildMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = buildMetadata({
@@ -118,7 +118,24 @@ export default function ContactPage() {
         <div className="grid gap-10 lg:grid-cols-[1.4fr_0.9fr] lg:gap-12">
           {/* form */}
           <Reveal delay={120}>
-            <ContactForm />
+            {/* Without JavaScript nothing handles the submit, so offer the address
+                instead of a form that goes nowhere. */}
+            <noscript>
+              <style>{'.contact-form { display: none; }'}</style>
+              <div className="panel clip-corner p-6 sm:p-8">
+                <p className="text-[15px] leading-relaxed text-ink-dim">
+                  This form needs JavaScript. Email{' '}
+                  <a
+                    href={`mailto:${CONTACT_ADDRESS}`}
+                    className="font-mono text-ink underline underline-offset-4"
+                  >
+                    {CONTACT_ADDRESS}
+                  </a>{' '}
+                  instead. It reaches the same inbox.
+                </p>
+              </div>
+            </noscript>
+            <ContactForm email={CONTACT_ADDRESS} />
           </Reveal>
 
           {/* side rail */}

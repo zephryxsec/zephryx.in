@@ -192,6 +192,11 @@ const disclosure = MAILBOXES.find((m) => m.purpose === 'Disclosure');
 if (!disclosure) throw new Error('MAILBOXES has no Disclosure entry');
 export const DISCLOSURE_ADDRESS: string = disclosure.address;
 
+/** Where everything else goes: the home page, and the contact form when it can't deliver. */
+const general = MAILBOXES.find((m) => m.purpose === 'General');
+if (!general) throw new Error('MAILBOXES has no General entry');
+export const CONTACT_ADDRESS: string = general.address;
+
 /**
  * Primary navigation.
  *

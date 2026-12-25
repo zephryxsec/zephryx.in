@@ -420,3 +420,14 @@ body:has(.lg-soc) .site-foot { margin-top: 0; border-top: 0; }
   .lg-sides__row > * { padding: 18px 16px; }
   .lg-sides p { font-size: 14px; }
 }
+
+/* On paper the rail would print over every sheet, and nothing can be typed. */
+@media print {
+  :root { --rail: 0px; }
+  .lg-soc,
+  .lg-payload,
+  .lg-actions button { display: none; }
+  .lg-hero { min-height: 0; padding-block: 24px; }
+  .lg-sides,
+  .lg-report { print-color-adjust: exact; }
+}
