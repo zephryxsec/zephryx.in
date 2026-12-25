@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { bytesOf } from '@/lib/hexdump';
 
 /* Mirror the server-side caps so the UI fails fast and identically. */
 const LIMITS = {
@@ -29,15 +30,26 @@ function validateField(k: keyof Fields, v: string): string | undefined {
   const trimmed = v.trim();
   switch (k) {
     case 'name':
-      return trimmed.length < 2 ? 'Tell me who you are (2+ chars).' : undefined;
+      return trimmed.length < 2 ? 'Add your name or handle, at least 2 characters.' : undefined;
     case 'email':
-      return EMAIL_RE.test(trimmed) ? undefined : 'A reachable email, please.';
+      return EMAIL_RE.test(trimmed) ? undefined : 'Add an email address I can reply to.';
     case 'message':
-      return trimmed.length < 20 ? 'Give me something to work with (20+ chars).' : undefined;
+      return trimmed.length < 20 ? 'Write at least 20 characters.' : undefined;
     default:
       return undefined;
   }
 }
+
+/** Everything the form sends. The panel beside it prints this same object. */
+const payload = (f: Fields, hp: string, elapsedMs: number) => ({
+  name: f.name.trim(),
+  email: f.email.trim(),
+  subject: f.subject.trim(),
+  message: f.message.trim(),
+  // anti-spam signals
+  hp,
+  elapsedMs,
+});
 
 export default function ContactForm() {
   const [fields, setFields] = useState<Fields>({ name: '', email: '', subject: '', message: '' });
@@ -49,6 +61,11 @@ export default function ContactForm() {
   // Honeypot + time-trap: bots fill hidden fields and submit instantly.
   const honeypotRef = useRef<HTMLInputElement>(null);
   const mountedAt = useRef<number>(Date.now());
+
+  // What the request panel shows. The clock only starts once mounted, so the
+  // server-rendered page and the first client render agree.
+  const [elapsedMs, setElapsedMs] = useState(0);
+  useEffect(() => setElapsedMs(Date.now() - mountedAt.current), [fields]);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -104,15 +121,7 @@ export default function ContactForm() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: fields.name.trim(),
-          email: fields.email.trim(),
-          subject: fields.subject.trim(),
-          message: fields.message.trim(),
-          // anti-spam signals
-          hp: honeypotRef.current?.value ?? '',
-          elapsedMs: Date.now() - mountedAt.current,
-        }),
+        body: JSON.stringify(payload(fields, honeypotRef.current?.value ?? '', Date.now() - mountedAt.current)),
       });
 
       // The static export has no /api at build time; a 404/HTML response here
@@ -122,7 +131,7 @@ export default function ContactForm() {
       if (res.ok && data?.ok) {
         setStatus({
           state: 'ok',
-          msg: 'Transmission received. I read every message — expect a reply within a few days.',
+          msg: 'Sent. I read every message, so expect a reply within a few days.',
         });
         setFields({ name: '', email: '', subject: '', message: '' });
         setErrors({});
@@ -133,31 +142,23 @@ export default function ContactForm() {
 
       setStatus({
         state: 'error',
-        msg: data?.error ?? 'Transmission failed. Email me directly at contact@zephryx.in.',
+        msg: data?.error ?? "That didn't send. Email me directly at contact@zephryx.in.",
       });
     } catch {
       setStatus({
         state: 'error',
-        msg: 'Network error. The channel may be offline — reach me at contact@zephryx.in.',
+        msg: "That didn't send: the network failed. Try again, or email contact@zephryx.in.",
       });
     }
   };
 
   const disabled = status.state === 'submitting';
 
-  return (
-    <form onSubmit={onSubmit} noValidate className="panel clip-corner scanlines relative overflow-hidden">
-      {/* terminal chrome */}
-      <div className="flex items-center gap-2 border-b border-line bg-elevated/70 px-4 py-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-red-blood/80" />
-        <span className="h-2.5 w-2.5 rounded-full bg-warn/70" />
-        <span className="h-2.5 w-2.5 rounded-full bg-signal/70" />
-        <span className="ml-3 font-mono text-[11px] tracking-wide text-ink-faint">
-          zephryx@ops — ./handshake --init
-        </span>
-      </div>
+  const request = payload(fields, '', elapsedMs);
 
-      <div className="space-y-6 p-6 sm:p-8">
+  return (
+    <div className="pg-write">
+      <form onSubmit={onSubmit} noValidate className="pg-form">
         {/* honeypot — visually hidden, off the a11y tree, off tab order. Its id,
             name and label must not look like anything a browser stores: this was
             "company" once, Chrome's autofill filled it, and the Worker threw the
@@ -174,11 +175,10 @@ export default function ContactForm() {
           />
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="pg-form__two">
           <Field
             id="name"
-            label="whoami"
-            hint="your name / handle"
+            label="Name or handle"
             value={fields.name}
             max={LIMITS.name}
             onChange={set('name', LIMITS.name)}
@@ -191,8 +191,7 @@ export default function ContactForm() {
           />
           <Field
             id="email"
-            label="reply-to"
-            hint="you@domain"
+            label="Email"
             type="email"
             value={fields.email}
             max={LIMITS.email}
@@ -208,8 +207,8 @@ export default function ContactForm() {
 
         <Field
           id="subject"
-          label="subject"
-          hint="optional — one line"
+          label="Subject"
+          hint="optional"
           value={fields.subject}
           max={LIMITS.subject}
           onChange={set('subject', LIMITS.subject)}
@@ -218,12 +217,11 @@ export default function ContactForm() {
         />
 
         <div>
-          <LabelRow htmlFor="message" label="payload" hint={`${fields.message.length} / ${LIMITS.message}`} />
+          <label htmlFor="message">Message</label>
           <textarea
             ref={messageRef}
             id="message"
             name="message"
-            rows={7}
             value={fields.message}
             onChange={set('message', LIMITS.message)}
             onBlur={onBlur('message')}
@@ -231,79 +229,53 @@ export default function ContactForm() {
             disabled={disabled}
             required
             spellCheck
-            placeholder="Scope, timeline, target surface — or just say hello."
             aria-invalid={!!errors.message}
             aria-describedby={errors.message ? 'message-error' : undefined}
-            className="w-full resize-y border border-line bg-void/70 p-3.5 font-mono text-[13.5px] leading-relaxed text-ink placeholder:text-ink-faint focus:border-red-deep/70 disabled:opacity-60"
           />
           {errors.message ? (
-            <p id="message-error" className="mt-1.5 font-mono text-[12px] text-red-blood">
-              ! {errors.message}
+            <p id="message-error" className="pg-err">
+              {errors.message}
             </p>
           ) : null}
-        </div>
-
-        {/* Status line. Both regions stay mounted so assistive tech is already
-            watching them when the result lands — a live region injected at the
-            same moment as its text is routinely missed. `empty:m-0` keeps the
-            idle, zero-height region from opening a gap in the space-y stack. */}
-        <div
-          role="status"
-          className="empty:m-0 border border-signal/30 bg-signal/5 px-4 py-3 font-mono text-[13px] text-signal empty:border-0 empty:p-0"
-        >
-          {status.state === 'ok' ? (
-            <>
-              <span className="mr-1">[OK]</span> {status.msg}
-            </>
-          ) : null}
-        </div>
-        <div
-          role="alert"
-          className="empty:m-0 border border-red-deep/40 bg-red-ash/10 px-4 py-3 font-mono text-[13px] text-red-blood empty:border-0 empty:p-0"
-        >
-          {status.state === 'error' ? (
-            <>
-              <span className="mr-1">[ERR]</span> {status.msg}
-            </>
-          ) : null}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="font-mono text-[11px] text-ink-faint">
-            <span className="text-red-blood"># </span>
-            validated · rate-limited · no trackers
+          <p className="pg-count">
+            {fields.message.length.toLocaleString('en')} of {LIMITS.message.toLocaleString('en')} characters
           </p>
-          <button
-            type="submit"
-            disabled={disabled}
-            className="clip-tab group relative inline-flex items-center gap-2 border border-red-deep bg-red-core px-7 py-3 font-mono text-sm font-medium text-void transition-all duration-300 hover:shadow-[0_0_30px_-4px_rgba(255,45,75,0.8)] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {disabled ? (
-              <>
-                <span className="animate-blink">▌</span> sending…
-              </>
-            ) : (
-              <>./send-message</>
-            )}
+        </div>
+
+        {/* Both regions stay mounted so assistive tech is already watching them
+            when the result lands. A live region added together with its text is
+            routinely missed. */}
+        <div role="status" className="pg-say is-ok">
+          {status.state === 'ok' ? status.msg : null}
+        </div>
+        <div role="alert" className="pg-say is-bad">
+          {status.state === 'error' ? status.msg : null}
+        </div>
+
+        <div>
+          <button type="submit" disabled={disabled} className="pg-btn">
+            {disabled ? 'Sending…' : 'Send message'}
           </button>
         </div>
-      </div>
-    </form>
+      </form>
+
+      <section className="pg-req" aria-labelledby="req-title">
+        <div>
+          <h2 id="req-title">What this form sends</h2>
+          <pre>{`POST /api/contact\n\n${JSON.stringify(request, null, 2)}`}</pre>
+          <p>
+            {bytesOf(JSON.stringify(request)).length.toLocaleString('en')} bytes right now, and that&apos;s the whole
+            request body. <code>hp</code> is a field people can&apos;t see, and <code>elapsedMs</code> is how long the
+            page was open. Both are there to catch bots.
+          </p>
+          <p>Your IP address is added to the mail I get, so I can deal with abuse.</p>
+        </div>
+      </section>
+    </div>
   );
 }
 
 /* ---------------------------- sub-parts ---------------------------- */
-
-function LabelRow({ htmlFor, label, hint }: { htmlFor: string; label: string; hint?: string }) {
-  return (
-    <div className="mb-2 flex items-baseline justify-between">
-      <label htmlFor={htmlFor} className="font-mono text-[12px] tracking-wide text-ink-dim">
-        <span className="text-red-blood">$</span> {label}
-      </label>
-      {hint ? <span className="font-mono text-[10px] text-ink-faint">{hint}</span> : null}
-    </div>
-  );
-}
 
 function Field({
   id,
@@ -337,7 +309,10 @@ function Field({
   const errorId = `${id}-error`;
   return (
     <div>
-      <LabelRow htmlFor={id} label={label} hint={hint} />
+      <label htmlFor={id}>
+        {label}
+        {hint ? <span> ({hint})</span> : null}
+      </label>
       <input
         ref={inputRef}
         id={id}
@@ -353,11 +328,10 @@ function Field({
         spellCheck={false}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
-        className="w-full border border-line bg-void/70 px-3.5 py-2.5 font-mono text-[13.5px] text-ink placeholder:text-ink-faint focus:border-red-deep/70 disabled:opacity-60"
       />
       {error ? (
-        <p id={errorId} className="mt-1.5 font-mono text-[12px] text-red-blood">
-          ! {error}
+        <p id={errorId} className="pg-err">
+          {error}
         </p>
       ) : null}
     </div>
