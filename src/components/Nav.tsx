@@ -6,6 +6,17 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { NAV, SITE } from '@/lib/site';
 import ThemeToggle from './ThemeToggle';
 
+/** Marks a link that leaves for another site. Drawn, so it looks the same in every font. */
+const Away = ({ className = '' }: { className?: string }) => (
+  <svg
+    viewBox="0 0 10 10"
+    aria-hidden="true"
+    className={`shrink-0 fill-none stroke-red-blood stroke-[1.5] ${className}`}
+  >
+    <path d="M1.5 8.5l7-7M3 1.5h5.5V7" />
+  </svg>
+);
+
 /** Renders `Link` for an internal route, or a new-tab anchor for `external` — see NAV in site.ts. */
 function NavLink({
   item,
@@ -109,12 +120,14 @@ export default function Nav() {
                 key={item.href}
                 item={item}
                 active={isActive(item)}
-                className={`py-2 font-mono text-[15px] font-medium transition-colors hover:text-ink ${
+                className={`group inline-flex items-center gap-1.5 py-2 font-mono text-[15px] font-medium transition-colors hover:text-ink ${
                   isActive(item)
                     ? 'text-ink underline decoration-red-blood decoration-2 underline-offset-8'
                     : 'text-ink-dim'
                 }`}
-              />
+              >
+                <Away className="size-[9px] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </NavLink>
             ))}
           </nav>
 
@@ -164,9 +177,7 @@ export default function Nav() {
                   isActive(item) ? 'text-red-blood' : 'text-ink'
                 }`}
               >
-                <span className="text-ink-faint" aria-hidden>
-                  ↗
-                </span>
+                <Away className="size-3" />
               </NavLink>
             ))}
           </nav>
