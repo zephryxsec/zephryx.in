@@ -209,8 +209,8 @@ export const DISCLOSURE_ADDRESS: string = disclosure.address;
  * reader away from whatever they were reading.
  */
 /**
- * Whether the pentest business is taking work. `false` hides the Services nav
- * entry and drops every line about taking work: on the share card, in the
+ * Whether the pentest business is taking work. `false` drops every line about
+ * taking work: on the share card, in the
  * homepage's contact section and on /handshake/. `true` restores all of it. Read at build
  * time — it's a static export, so flipping it means a rebuild and redeploy.
  */
@@ -232,16 +232,13 @@ export const NAV = [
     primary: true,
     external: true,
   },
-  ...(SERVICES_OPEN
-    ? [
-        {
-          href: 'https://security.zephryx.in/',
-          label: 'Services',
-          primary: true,
-          external: true,
-        },
-      ]
-    : []),
+  // Always listed: the services site itself says whether it is taking work.
+  {
+    href: 'https://security.zephryx.in/',
+    label: 'Services',
+    primary: true,
+    external: true,
+  },
   { href: '/handshake/', label: 'Contact', primary: true, external: false },
 ] as const;
 
@@ -283,7 +280,7 @@ export const FOOTER_LINKS = [
  * hostname makes a reader guess, and three hostnames off the same domain are
  * exactly the case where guessing goes wrong.
  *
- * Unlike `NAV`, this list is not gated by `SERVICES_OPEN`: the footer is a
+ * Like `NAV`, this list is not gated by `SERVICES_OPEN`: the footer is a
  * sitemap of the whole network, not an availability claim, and the other
  * three sites (academy, writeups, security) already list each other
  * unconditionally in their own footers. Gating it here just made this site's
