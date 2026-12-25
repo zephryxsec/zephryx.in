@@ -99,7 +99,7 @@
 .pg-req { padding: clamp(36px, 4vw, 64px) var(--hx-g); border-left: 1px solid var(--color-line); background: var(--color-abyss); }
 .pg-req > div { position: sticky; top: 96px; }
 .pg-req h2 { font-size: 20px; letter-spacing: -0.02em; }
-.pg-req pre { overflow: hidden; max-height: 340px; margin: 18px 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.75 var(--font-mono); color: var(--color-ink); }
+.pg-req pre { overflow-y: auto; max-height: 340px; margin: 18px 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.75 var(--font-mono); color: var(--color-ink); }
 .pg-req p { font-size: 15.5px; }
 
 @media (max-width: 899px) {
@@ -115,4 +115,8 @@
   .pg-sym tr { display: block; padding: 16px var(--hx-g); border-bottom: 1px solid var(--color-line); }
   .pg-sym tbody :is(th, td) { display: block; padding: 2px 0 !important; border: 0; }
   .pg-table tbody :is(th, td) { padding-right: 10px; }
+}
+/* The narrowest folding phones: let long words break before the page gets wider. */
+@media (max-width: 319px) {
+  .pg-table { overflow-wrap: anywhere; }
 }

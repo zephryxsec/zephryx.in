@@ -7,7 +7,7 @@ import '../pages.css';
 
 export const metadata: Metadata = {
   ...buildMetadata({
-    title: 'arsenal',
+    title: 'Tools',
     description: `Tools I've actually released: ${TOOLS.map((t) => t.name).join(', ')}. The stuff you can go check for yourself.`,
     path: '/arsenal/',
   }),

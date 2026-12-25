@@ -6,7 +6,7 @@ import { buildMetadata } from '@/lib/metadata';
 import '../pages.css';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'security',
+  title: 'Disclosure policy',
   description:
     "If you found a bug in my site or my tools, here's exactly how to tell me, what I'll do about it, and why you won't get a legal letter for trying to help.",
   path: '/security/',

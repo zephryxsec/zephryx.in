@@ -4,6 +4,8 @@ import ErrorScreen from '@/components/ErrorScreen';
 export const metadata: Metadata = {
   title: 'Not allowed',
   robots: { index: false, follow: false },
+  // The layout's canonical would say this is the home page.
+  alternates: { canonical: null },
 };
 
 export default function Forbidden() {
