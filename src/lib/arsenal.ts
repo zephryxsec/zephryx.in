@@ -36,46 +36,19 @@ export const TOOLS: Tool[] = [
     techniques: [],
   },
   {
-    id: 'subsniper',
-    name: 'SubSniper',
-    tagline: 'Multi-threaded subdomain enumeration off a wordlist',
+    id: 'killchainsigma',
+    name: 'KillChainSigma',
+    tagline: 'Seven rules for one Active Directory attack chain',
+    // The test results come from the pack's README. Change them there first.
     description:
-      'Sweeps a target domain against a wordlist across worker threads and resolves each candidate, printing hits as they land instead of waiting on the whole run. Ships with a default wordlist so it runs with just a domain.',
-    language: 'Python',
-    tags: ['recon', 'subdomain-enum', 'osint'],
-    status: 'archived',
-    repo: `${GITHUB}/SubSniper`,
-    techniques: ['T1595.003', 'T1590.002'],
-  },
-  {
-    id: 'dirblade',
-    name: 'DirBlade',
-    tagline: 'Concurrent directory and file bruteforcer for web servers',
-    description:
-      'Walks a wordlist against a target URL with concurrent requests to surface hidden paths and files, reporting what it finds as it finds them rather than dumping a log at the end.',
-    language: 'Python',
-    tags: ['recon', 'web', 'content-discovery'],
-    status: 'archived',
-    repo: `${GITHUB}/DirBlade`,
-    techniques: ['T1595.003'],
-  },
-  {
-    id: 'mac-switch',
-    name: 'MACSwitch',
-    tagline: 'MAC address changer for Linux network interfaces',
-    description:
-      'Sets a random or user-supplied MAC address on a chosen interface, and reverts it back — for privacy work, MAC-filter testing, or clearing an interface identity between tests.',
-    language: 'Python',
-    tags: ['privacy', 'networking', 'opsec'],
-    status: 'archived',
-    repo: `${GITHUB}/Mac-switch`,
-    techniques: [],
+      'Follows an attacker from the first stolen account to full control of the domain. Each rule lists what can set it off by mistake. Replayed on public attack recordings, four of the seven fire: Pass-the-Hash, remote services, WMI and DCSync. Kerberoasting, AS-REP Roasting and Golden Ticket are not tested yet, because there was no recording to test them on.',
+    language: 'Sigma',
+    tags: ['detection-engineering', 'sigma', 'active-directory'],
+    status: 'active',
+    repo: `${GITHUB}/KillChainSigma`,
+    techniques: ['T1558.003', 'T1558.004', 'T1550.002', 'T1021.002', 'T1047', 'T1003.006', 'T1558.001'],
   },
 ];
-
-export function publicToolCount(): number {
-  return TOOLS.filter((t) => t.repo !== null).length;
-}
 
 /** Tools with a real detail page — private/in-house tooling has nothing to show. */
 export function getPublicTools(): Tool[] {

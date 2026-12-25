@@ -60,15 +60,15 @@ const FOCUS = [
   },
 ];
 
-const SKILLS: ReadonlyArray<[string, string, number]> = [
-  ['Penetration Testing', 'Methodology · exploitation · reporting', 92],
-  ['Threat Hunting', 'Hypothesis-driven · Sigma · KQL', 94],
-  ['Active Directory', 'Kerberos · ACLs · delegation · ADCS', 90],
-  ['Initial Access', 'Phishing · payload dev · C2 · EDR evasion', 88],
-  ['Web / API Exploitation', 'Authz flaws · SSRF · deserialisation', 89],
-  ['Detection Engineering', 'ATT&CK mapping · rule tuning', 86],
-  ['Cloud Attack Paths', 'Identity pivots · metadata · misconfig', 82],
-  ['Malware Analysis', 'Static triage · sandboxing · unpacking', 78],
+const SKILLS: ReadonlyArray<[string, string]> = [
+  ['Penetration Testing', 'Methodology · exploitation · reporting'],
+  ['Threat Hunting', 'Hypothesis-driven · Sigma · KQL'],
+  ['Active Directory', 'Kerberos · ACLs · delegation · ADCS'],
+  ['Initial Access', 'Phishing · payload dev · C2 · EDR evasion'],
+  ['Web / API Exploitation', 'Authz flaws · SSRF · deserialisation'],
+  ['Detection Engineering', 'ATT&CK mapping · rule tuning'],
+  ['Cloud Attack Paths', 'Identity pivots · metadata · misconfig'],
+  ['Malware Analysis', 'Static triage · sandboxing · unpacking'],
 ];
 
 const STACK: ReadonlyArray<[string, string]> = [
@@ -254,20 +254,11 @@ export default function WhoamiPage() {
         </Reveal>
 
         <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-          {SKILLS.map(([label, detail, level], i) => (
+          {SKILLS.map(([label, detail], i) => (
             <Reveal key={label} delay={i * 50}>
-              <div>
-                <div className="flex items-baseline justify-between font-mono">
-                  <span className="text-sm text-ink">{label}</span>
-                  <span className="text-[12px] text-red-blood">{level}%</span>
-                </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden bg-line">
-                  <div
-                    className="h-full bg-gradient-to-r from-red-deep to-red-blood"
-                    style={{ width: `${level}%` }}
-                  />
-                </div>
-                <p className="mt-1.5 font-mono text-[11px] text-ink-faint">{detail}</p>
+              <div className="border-t border-line pt-4 font-mono">
+                <h3 className="text-sm text-ink">{label}</h3>
+                <p className="mt-1.5 text-[12px] text-ink-dim">{detail}</p>
               </div>
             </Reveal>
           ))}

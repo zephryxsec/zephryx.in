@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
-import { TOOLS, publicToolCount } from '@/lib/arsenal';
+import { TOOLS } from '@/lib/arsenal';
 import { attackUrl } from '@/lib/attack';
 import { buildMetadata } from '@/lib/metadata';
 
@@ -23,13 +23,6 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default function ArsenalPage() {
-  const publicTools = publicToolCount();
-
-  const STATS: ReadonlyArray<[string, string]> = [
-    [String(TOOLS.length), 'tools built'],
-    [String(publicTools), 'open source'],
-  ];
-
   return (
     <>
       {/* ============================ HERO ============================ */}
@@ -64,19 +57,6 @@ export default function ArsenalPage() {
               clone and run yourself.
             </p>
           </Reveal>
-
-          <Reveal delay={200}>
-            <dl className="mt-10 grid max-w-sm grid-cols-2 gap-px border border-line bg-line">
-              {STATS.map(([value, label]) => (
-                <div key={label} className="bg-abyss/80 px-3 py-4 text-center">
-                  <dt className="font-mono text-2xl font-bold text-red-blood text-glow">{value}</dt>
-                  <dd className="mt-1 font-mono text-[10px] uppercase tracking-wider text-ink-faint">
-                    {label}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
         </div>
       </section>
 
@@ -86,7 +66,7 @@ export default function ArsenalPage() {
           <SectionHeading
             index="01 / TOOLING"
             title="stuff I've shipped"
-            sub="Most of these started as a script I hacked together mid-lab and cleaned up later, once doing the same thing by hand a third time got old."
+            sub="A rule checker and a rule pack. Both are free to clone, run and pick apart."
           />
         </Reveal>
 
@@ -173,7 +153,7 @@ export default function ArsenalPage() {
           <div className="panel clip-corner flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center">
             <div>
               <h2 className="font-mono text-xl font-semibold text-ink">
-                Found something in one of these?
+                Found a bug in something here?
               </h2>
               <p className="mt-2 max-w-xl text-sm text-ink-dim">
                 The disclosure policy and the security contact are on the security
