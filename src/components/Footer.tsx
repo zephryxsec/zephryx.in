@@ -5,14 +5,7 @@ import { DISCLOSURE_ADDRESS, FOOTER_LINKS, NAV, NETWORK, SITE, SOCIAL_GROUPS } f
 const HEADING = 'mb-3 font-mono text-[15px] font-semibold text-ink';
 const LINK = 'inline-block py-1 font-mono text-[14.5px] text-ink-dim transition-colors hover:text-red-blood';
 
-/** The ATT&CK technique a visitor uses when they open one of my profiles, for the home page's log. */
-const PROFILE_TECHNIQUE: Record<string, string> = {
-  github: 'T1593.003',
-  tryhackme: 'T1593',
-  hackthebox: 'T1593',
-};
-
-/** `site-foot` is the hook home.css uses to keep the footer clear of the event rail. */
+/** `site-foot` and `site-foot__in` are the hooks home.css uses to line the footer up with the home page. */
 export default function Footer() {
   const year = new Date().getFullYear();
   return (
@@ -73,7 +66,6 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer external"
                     className="group block"
-                    data-log={site.host}
                   >
                     <span className="font-mono text-[14.5px] text-ink-dim transition-colors group-hover:text-red-blood">
                       {site.host}
@@ -95,7 +87,6 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer external"
                     className={LINK}
-                    data-technique={PROFILE_TECHNIQUE[s.id] ?? 'T1593.001'}
                   >
                     {s.label}
                   </a>

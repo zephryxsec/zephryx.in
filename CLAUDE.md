@@ -38,7 +38,7 @@ reads.
 
 The front page states figures only when it can recount them from this repo's
 own files. It currently states none about the work: the only numbers on it are
-the visitor's own events. The sibling sites are rows that link out, not stale
+byte offsets and sizes counted from its own text. The sibling sites are rows that link out, not stale
 copies of indexes that live elsewhere.
 
 ## Anything a reader might copy gets a copy control
@@ -73,46 +73,51 @@ Rules the implementation follows, worth keeping if you extend it:
   dark backdrop. Outside a `.panel` they lose contrast on the light theme, so
   put result colour on the border and keep the text on an ink token.
 
-## The home page logs its visitor
+## The home page is a hexdump of itself
 
-The home page shows visitors their own visit as a SOC would see it: an event
-rail on the right (a bottom sheet below 1024px), a payload box with real
-detection rules, and a report at the end. The owner picked this direction
-("A, Logged") from eight mockups in December 2026.
+The home page is laid out like an ELF file: a section table, then every line of
+text at its byte offset, with an inspector that shows the UTF-8 bytes of the line
+under the pointer (a strip at the bottom below 1080px). The owner picked this
+direction ("D, Hexdump") in December 2026, replacing "A, Logged", which is in
+git history (#79).
 
-- **Nothing is sent or stored, and the page says so.** `src/lib/visitorLog.ts`
-  keeps events in memory only. No request, cookie, `localStorage` or analytics
-  may be fed from it. If that ever changes, the sentence on the rail and the one
-  above the report have to change in the same commit.
-- **The rule shown is the rule that ran.** `src/lib/payloadRules.ts` is the only
-  source for both. Input is rendered as text, never as HTML.
-- **Don't stretch ATT&CK.** An event carries a technique only when the visitor's
-  action really is that technique. Ids and names come from `src/lib/attack.ts`.
+- **Every number is counted, never typed.** `layOut()` and `pack()` in
+  `src/app/page.tsx` work out offsets and sizes at build time from the text the
+  page prints. To change the page, edit the text. Never hardcode an offset.
+- **`data-offset` and `data-text` are load-bearing.** `HexInspector` reads the
+  bytes from the text node inside `data-text`, so keep it a single text node and
+  put nothing else in it.
+- **The portrait is made of the image's own bytes.** `HexPortrait` fetches
+  `operator-720.webp` and writes its first bytes over the brightness map in
+  `src/lib/portraitCells.ts`. After changing the picture, run
+  `python3 scripts/portrait-cells.py` and check `CROP`.
 - **`BOTH_SIDES` in `src/app/page.tsx` makes claims about real log sources.**
   Check changes against vendor documentation or a capture. Two that are easy to
   get wrong: older CAs leave the SAN out of 4886/4887, and Kerberoasting is not
   only RC4 any more.
-- The rail is dark in both themes. `home.css` moves the shared bar and footer
-  aside with `body:has(.lg-soc)`, so `site-bar` and `site-foot` in `Nav.tsx` and
-  `Footer.tsx` are load-bearing class names.
-- Without JavaScript the page can't see anyone, so everything marked `lg-js` is
-  hidden and a `<noscript>` line says why.
+- `LEFTOVER` is a small XOR puzzle. Don't write its answer in the repo, which is
+  public. If you change it, solve it once before shipping.
+- `home.css` lines the shared bar and footer up with the full-width page through
+  `body:has(.hx)`, so `site-bar__in`, `site-foot` and `site-foot__in` in
+  `Nav.tsx` and `Footer.tsx` are load-bearing class names.
+- Everything is server-rendered. Without JavaScript the inspector and copy
+  buttons (`hx-js`) are hidden and the plain portrait is shown.
+- In-page `#hash` links must be `next/link`, not a plain `<a>`. The router ignores
+  history entries it didn't create, so Back from another page would do nothing.
 
 ## Other things worth knowing
 
 - The interactive terminal that used to sit in the homepage hero is gone.
-  Don't resurrect it; see "The home page logs its visitor" for what replaced it.
+  Don't resurrect it; see "The home page is a hexdump of itself" for what replaced it.
 - The build is the validator: `attackUrl()` throws on a technique id that is not
   in `src/lib/attack.ts`, so a typo in a tool or in `BOTH_SIDES` fails
-  `npm run build`. The client-side log only calls `techniqueName()`, which falls
-  back to the bare id, so check ids you pass to `record()` or `data-technique`
-  by hand.
+  `npm run build`.
 - `script-src` in `public/_headers` is a fallback. On HTML the Worker replaces
   that exact text with a per-response nonce (`withScriptNonce` in
   `worker/index.ts`), so edit the two together. Page revalidation is off for the
   same reason: a 304 would pair an old body with a new nonce.
-- Accents are redefined for dark surfaces on the light theme in two places,
-  `.panel` in `globals.css` and `.lg-soc` in `home.css`. A new dark surface needs
-  the same, and axe can't see it: it skips text on a gradient.
+- Accents are redefined for dark surfaces on the light theme in `.panel`
+  (`globals.css`). A new dark surface needs the same, and axe can't see it: it
+  skips text on a gradient.
 - `npm run lint` is not usable — there's no ESLint config, so `next lint` drops
   into an interactive setup prompt. Use `npx tsc --noEmit` plus `npm run build`.

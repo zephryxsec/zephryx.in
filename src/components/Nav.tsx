@@ -28,7 +28,6 @@ function NavLink({
         rel="noopener noreferrer external"
         className={className}
         tabIndex={tabIndex}
-        data-log={item.label}
       >
         {item.label}
         {children}
@@ -88,8 +87,8 @@ export default function Nav() {
           aria-hidden
         />
       ) : null}
-      {/* `site-bar` / `site-bar__in` are the hooks home.css uses to keep the bar
-          clear of the event rail. */}
+      {/* `site-bar__in` is the hook home.css uses to line the bar up with the
+          full-width home page. */}
       <header
         className={`site-bar fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
           scrolled || open ? 'border-line bg-void' : 'border-transparent'

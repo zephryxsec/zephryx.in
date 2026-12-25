@@ -1,21 +1,20 @@
 import Link from 'next/link';
-import PayloadBox from '@/components/PayloadBox';
-import VisitorCount from '@/components/VisitorCount';
-import VisitorLog from '@/components/VisitorLog';
-import VisitorReport from '@/components/VisitorReport';
+import CopyButton from '@/components/CopyButton';
+import HexInspector from '@/components/HexInspector';
+import HexName from '@/components/HexName';
+import HexPortrait from '@/components/HexPortrait';
+import HexStruct, { type StructField } from '@/components/HexStruct';
 import { getPublicTools } from '@/lib/arsenal';
 import { attackUrl } from '@/lib/attack';
+import { bytesOf, hex } from '@/lib/hexdump';
 import { MAILBOXES, SERVICES_OPEN, SITE } from '@/lib/site';
 import './home.css';
 
 /**
- * The home page watches its visitor the way a SOC watches a host, and shows
- * them the log. The page itself is static; VisitorLog, PayloadBox and
- * VisitorReport are the client parts and share src/lib/visitorLog.ts.
- *
- * `data-section` names a block for the log and the report.
- * `data-technique` is set only where the visitor's action really is that
- * ATT&CK technique.
+ * The home page as a hexdump of itself: a section table like the one in an ELF
+ * file, and every line of text at its real byte offset. Offsets and sizes are
+ * counted here at build time from the text the page prints. HexInspector shows
+ * the bytes of whatever line the visitor points at.
  */
 
 /**
@@ -84,194 +83,262 @@ const CAPABILITIES = [
  */
 const SITES = [
   {
-    title: 'Writeups',
     body: 'Boxes and investigations written up, dead ends included, plus the Sigma rules and ATT&CK coverage board.',
     href: 'https://writeups.zephryx.in/',
     host: 'writeups.zephryx.in',
   },
   {
-    title: 'Academy',
     body: 'Written guides and free cheatsheets for the tools and attack paths worth learning first.',
     href: 'https://academy.zephryx.in/',
     host: 'academy.zephryx.in',
   },
   {
-    title: 'Services',
     body: 'Penetration testing for startups and growing businesses: web and API, external network, Active Directory, detection review.',
     href: 'https://security.zephryx.in/services/',
     host: 'security.zephryx.in',
   },
 ] as const;
 
-const general = MAILBOXES.find((m) => m.purpose === 'General');
-if (!general) throw new Error('MAILBOXES has no General entry');
-const CONTACT_ADDRESS: string = general.address;
+const contact = MAILBOXES.find((m) => m.purpose === 'General');
+if (!contact) throw new Error('MAILBOXES has no General entry');
+const CONTACT_ADDRESS: string = contact.address;
+
+/** A small puzzle: one-byte XOR. The answer is deliberately not written down here. */
+const LEFTOVER =
+  '6D 67 6F 4C 45 52 56 53 68 43 5F 52 68 55 4E 43 52 44 68 59 58 43 68 43 5F 52 68 47 56 50 52 4A';
+
+/* ------------------------------------------------------------- the struct */
+
+const FIELDS: ReadonlyArray<[name: string, value: string | number]> = [
+  ['handle', SITE.name],
+  ['age', 23],
+  ['day_job', 'SOC analyst'],
+  ['passion', 'penetration testing'],
+  ['since', '8th standard'],
+  ['based', 'India, remote'],
+];
+
+/** Lay the fields out back to back: strings with their null terminator, the number in one byte. */
+function pack(): StructField[] {
+  let offset = 0;
+  return FIELDS.map(([name, value]) => {
+    const bytes = typeof value === 'number' ? [value] : [...bytesOf(value), 0];
+    const field = {
+      offset,
+      type: typeof value === 'number' ? `uint8_t ${name}` : `char ${name}[${bytes.length}]`,
+      value: typeof value === 'number' ? String(value) : `"${value}"`,
+      bytes,
+    };
+    offset += bytes.length;
+    return field;
+  });
+}
+
+const STRUCT = pack();
+const STRUCT_SIZE = STRUCT.reduce((n, f) => n + f.bytes.length, 0);
+
+/* ----------------------------------------------------------- the sections */
+
+type Kind = 'text' | 'head' | 'item' | 'host' | 'tool' | 'ref';
+type Line = { kind: Kind; text: string; href?: string };
+type Section = { id: string; title: string; about: string; lines: Line[] };
+
+const SECTIONS: readonly Section[] = [
+  {
+    id: 'data',
+    title: 'struct operator',
+    about: `Who I am, packed into ${STRUCT_SIZE} bytes, then in words`,
+    lines: [
+      {
+        kind: 'text',
+        text: "I'm 23. I work as a SOC analyst, and penetration testing is my passion outside the job, Active Directory mostly. I break things in the lab, then write up exactly how, with the dead ends still in.",
+      },
+      {
+        kind: 'text',
+        text: 'Where I can, I publish the detection next to the attack, because I go back afterwards and ask what would have caught me.',
+      },
+      { kind: 'ref', text: 'More about me', href: '/whoami/' },
+    ],
+  },
+  {
+    id: 'text',
+    title: 'What I do',
+    about: 'What I spend my own time on',
+    lines: CAPABILITIES.flatMap((c): Line[] => [
+      { kind: 'head', text: c.title },
+      { kind: 'text', text: c.body },
+      ...c.items.map((text): Line => ({ kind: 'item', text })),
+    ]),
+  },
+  {
+    id: 'rodata',
+    title: 'What it leaves behind',
+    about: 'Attacks I practise, and the log each one shows up in',
+    lines: BOTH_SIDES.flatMap((s): Line[] => [
+      { kind: 'head', text: s.attack },
+      { kind: 'ref', text: s.technique, href: attackUrl(s.technique) },
+      { kind: 'item', text: s.source },
+      { kind: 'text', text: s.evidence },
+    ]),
+  },
+  {
+    id: 'dynamic',
+    title: 'Linked against',
+    about: 'The three sites this one links to',
+    lines: SITES.flatMap((s): Line[] => [
+      { kind: 'host', text: s.host, href: s.href },
+      { kind: 'text', text: s.body },
+    ]),
+  },
+  {
+    id: 'symtab',
+    title: "Tools I've shipped",
+    about: 'Small, single-purpose, open source',
+    lines: getPublicTools().flatMap((t): Line[] => [
+      { kind: 'tool', text: t.name, href: `/arsenal/${t.id}/` },
+      { kind: 'text', text: `${t.tagline}. ${t.language}, ${t.status}.` },
+    ]),
+  },
+];
+
+/** Number every line. The struct sits at the very start of `.data`. */
+function layOut() {
+  let at = 0;
+  return SECTIONS.map((section) => {
+    const start = at;
+    if (section.id === 'data') at += STRUCT_SIZE;
+    const lines = section.lines.map((line) => {
+      const offset = at;
+      at += bytesOf(line.text).length;
+      return { ...line, offset };
+    });
+    return { ...section, lines, start, size: at - start };
+  });
+}
+
+const LAYOUT = layOut();
+
+function DumpLine({ kind, text, href, offset }: Line & { offset: number }) {
+  const line = {
+    className: `hx-b hx-b--${kind}`,
+    'data-offset': offset,
+    'data-label': hex(offset, 8),
+  };
+  const body = <span data-text="">{text}</span>;
+  if (kind === 'head') return <h3 {...line}>{body}</h3>;
+  if (!href) return <p {...line}>{body}</p>;
+  const external = href.startsWith('https://');
+  return (
+    <p {...line}>
+      {external ? (
+        <a href={href} target="_blank" rel="noopener noreferrer external">
+          {body}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ) : (
+        <Link href={href}>{body}</Link>
+      )}
+    </p>
+  );
+}
 
 export default function HomePage() {
   return (
-    <div className="lg">
-      {/* Nothing here can see anybody without JavaScript, so don't claim to. */}
+    <div className="hx">
       <noscript>
-        <style>{'.lg-js { display: none !important; } :root { --rail: 0px; }'}</style>
+        <style>{'.hx-js { display: none !important; }'}</style>
       </noscript>
 
-      <section className="lg-in lg-hero" data-section="home">
-        <h1>You opened my site. I logged it.</h1>
-        <p className="lg-live">
-          <VisitorCount />
-          I&apos;m {SITE.name}, a SOC analyst by job and a pentester by passion.
-        </p>
-        <noscript>
-          <p className="lg-live">
-            JavaScript is off, so this page can&apos;t watch you. Good habit. Everything below still works.
+      <section className="hx-hero">
+        <div className="hx-hero__text">
+          <HexName name={SITE.name} />
+          <p className="hx-intro">
+            SOC analyst by job, pentester by passion. That&apos;s my name in {bytesOf(SITE.name).length + 1}{' '}
+            bytes, null terminator included. The rest of me is below, at its real offsets.
           </p>
-        </noscript>
-        <PayloadBox />
-      </section>
-
-      <section data-section="about" data-technique="T1589">
-        <div className="lg-in lg-who">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/whoami/operator-720.webp"
-            alt={`Illustrated portrait of ${SITE.name} holding a mug`}
-            width={720}
-            height={720}
-            loading="lazy"
-            decoding="async"
-          />
-          <div>
-            <h2>Both sides of the same attack</h2>
-            <p>
-              I&apos;m 23. I work as a SOC analyst, and penetration testing is my passion outside the job,
-              Active Directory mostly. I break things in the lab, then write up exactly how, with the dead
-              ends still in.
-            </p>
-            <p>
-              Where I can, I publish the detection next to the attack, because I go back afterwards and ask
-              what would have caught me.
-            </p>
-            <p>
-              <Link href="/whoami/" className="lg-link">
-                More about me
-              </Link>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="lg-sides" data-section="attack and evidence">
-        <div className="lg-sides__row lg-sides__top">
-          <h2>What I run</h2>
-          <h2>What it leaves behind</h2>
-        </div>
-        {BOTH_SIDES.map((s) => (
-          <div key={s.technique} className="lg-sides__row">
-            <div>
-              <h3>{s.attack}</h3>
-              <a
-                href={attackUrl(s.technique)}
-                target="_blank"
-                rel="noopener noreferrer external"
-                data-log={`${s.technique} on attack.mitre.org`}
-              >
-                {s.technique}
-                <span className="sr-only"> on attack.mitre.org, opens in a new tab</span>
-              </a>
-            </div>
-            <p>
-              <b>{s.source}</b>
-              {s.evidence}
-            </p>
-          </div>
-        ))}
-      </section>
-
-      <section data-section="what I do">
-        <div className="lg-in">
-          <h2>What I do</h2>
-          <p className="lg-lead">Three things my week goes on, roughly in order of how much of it they eat.</p>
-          {CAPABILITIES.map((c) => (
-            <div key={c.title} className="lg-cap">
-              <h3>{c.title}</h3>
-              <div>
-                <p>{c.body}</p>
-                <ul>
-                  {c.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section data-section="network">
-        <div className="lg-in">
-          <h2>Where the work lives</h2>
-          <ul className="lg-net">
-            {SITES.map((s) => (
-              <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer external" data-log={s.title}>
-                  <b>{s.title}</b>
-                  <span>
-                    {s.body}
-                    <em>{s.host}</em>
-                    <span className="sr-only">Opens in a new tab</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section data-section="tools">
-        <div className="lg-in">
-          <h2>Tools I&apos;ve shipped</h2>
-          <p className="lg-lead">Small, single-purpose, open source.</p>
-          <ul className="lg-tools">
-            {getPublicTools().map((t) => (
-              <li key={t.id}>
-                <Link href={`/arsenal/${t.id}/`} data-log={t.name}>
-                  <span className="lg-tools__head">
-                    <b>{t.name}</b>
-                    <small data-status={t.status}>{t.status}</small>
-                  </span>
-                  <span>{t.tagline}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="lg-report" data-section="contact">
-        <div className="lg-in">
-          <h2 className="lg-js">Here&apos;s the report on you</h2>
-          <noscript>
-            <h2>Get in touch</h2>
-          </noscript>
-          <p className="lg-lead lg-js">
-            Written from what this page just watched you do. It stays in this tab unless you send it to me
-            yourself.
-          </p>
-          {SERVICES_OPEN ? (
-            <p className="lg-lead">
-              I&apos;m taking penetration testing work. Tell me what you&apos;re trying to solve and we&apos;ll
-              figure out if I&apos;m the right fit.
-            </p>
-          ) : null}
-          <VisitorReport email={CONTACT_ADDRESS}>
-            <Link href="/handshake/" className="lg-btn">
+          <div className="hx-actions">
+            <Link href="#data" className="hx-btn">
+              Read the struct
+            </Link>
+            <Link href="/handshake/" className="hx-link">
               Contact me
             </Link>
-          </VisitorReport>
+          </div>
         </div>
+        <HexPortrait alt={`Illustrated portrait of ${SITE.name} holding a mug`} />
       </section>
 
-      <VisitorLog />
+      <div className="hx-toc">
+        <table>
+          <caption className="sr-only">Sections of this page</caption>
+          <thead>
+            <tr>
+              <th scope="col">Section</th>
+              <th scope="col">Offset</th>
+              <th scope="col">Bytes</th>
+              <th scope="col">What&apos;s in it</th>
+            </tr>
+          </thead>
+          <tbody>
+            {LAYOUT.map((s) => (
+              <tr key={s.id}>
+                <td>
+                  <Link href={`#${s.id}`}>.{s.id}</Link>
+                </td>
+                <td>{hex(s.start, 8)}</td>
+                <td>{s.size.toLocaleString('en')}</td>
+                <td>{s.about}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="hx-wrap">
+        <div id="hx-lines">
+          {LAYOUT.map((s) => (
+            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
+              <p className="hx-sect" aria-hidden="true">
+                .{s.id}
+              </p>
+              <h2 id={`${s.id}-title`}>{s.title}</h2>
+              {s.id === 'data' ? <HexStruct fields={STRUCT} /> : null}
+              {s.lines.map((line) => (
+                <DumpLine key={line.offset} {...line} />
+              ))}
+            </section>
+          ))}
+        </div>
+        <HexInspector />
+      </div>
+
+      <div className="hx-end">
+        <section>
+          <h2>{LEFTOVER.split(' ').length} bytes left over</h2>
+          <p>
+            Single-byte XOR. The plaintext starts with <code>{'ZPX{'}</code> and closes with a brace. Mail me what it
+            says.
+          </p>
+          <pre>{LEFTOVER}</pre>
+          <div className="hx-actions">
+            <CopyButton value={LEFTOVER}>Copy the bytes</CopyButton>
+          </div>
+        </section>
+        <section>
+          <h2>{CONTACT_ADDRESS}</h2>
+          <p>
+            {SERVICES_OPEN
+              ? "I'm taking penetration testing work. Tell me what you're trying to solve."
+              : 'Talks, collaboration, research. Or the flag.'}
+          </p>
+          <div className="hx-actions">
+            <Link href="/handshake/" className="hx-btn">
+              Contact me
+            </Link>
+            <CopyButton value={CONTACT_ADDRESS}>Copy the address</CopyButton>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
