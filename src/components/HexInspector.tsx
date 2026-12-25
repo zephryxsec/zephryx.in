@@ -19,6 +19,29 @@ function caretAt(x: number, y: number): { node: Node; offset: number } | null {
 }
 
 /**
+ * Where the character under the pointer starts, or -1. A caret sits between
+ * two characters and snaps to the nearer edge, so over the right half of a
+ * letter it already points at the next one. Checks both sides.
+ */
+function characterAt(text: Text, caret: number, x: number, y: number): number {
+  const range = document.createRange();
+  let start = 0;
+  for (const char of text.data) {
+    const end = start + char.length;
+    if (end >= caret) {
+      range.setStart(text, start);
+      range.setEnd(text, end);
+      for (const r of range.getClientRects()) {
+        if (x >= r.left && x < r.right && y >= r.top && y < r.bottom) return start;
+      }
+    }
+    if (start > caret) break;
+    start = end;
+  }
+  return -1;
+}
+
+/**
  * Shows the line under the pointer as UTF-8 bytes. Without a pointer it follows
  * the scroll. The lines are server-rendered inside `#hx-lines`: `data-offset`
  * holds a line's offset and `data-text` marks the text it was counted from.
@@ -57,14 +80,9 @@ export default function HexInspector() {
         const caret = caretAt(e.clientX, e.clientY);
         const text = line.querySelector('[data-text]')?.firstChild;
         if (!caret || !(text instanceof Text) || caret.node !== text) return show(line);
-        // Step by code point, so a character outside the BMP is never cut in half.
-        let start = 0;
-        let char = '';
-        for (char of text.data) {
-          if (start + char.length > caret.offset) break;
-          start += char.length;
-        }
-        if (start >= text.length) start -= char.length;
+        const start = characterAt(text, caret.offset, e.clientX, e.clientY);
+        if (start < 0) return show(line);
+        const char = String.fromCodePoint(text.data.codePointAt(start) ?? 0);
         show(line, bytesOf(text.data.slice(0, start)).length, bytesOf(char).length);
       },
       on,
