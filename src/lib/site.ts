@@ -255,6 +255,7 @@ export const NAV = [
  * a new tab so it doesn't carry a reader away from whatever they were reading.
  */
 export const FOOTER_LINKS = [
+  { href: '/trace/', label: 'What your browser leaks', asset: false, external: false },
   { href: '/security/', label: 'Disclosure policy', asset: false, external: false },
   { href: '/.well-known/security.txt', label: 'security.txt', asset: true, external: false },
   // The feed moved with the writeups and detections it carries. The Worker
