@@ -76,7 +76,7 @@ Rules the implementation follows, worth keeping if you extend it:
 
 Most of the band is noise, and seven signals on it lead to the parts of the site.
 You tune with the slider or by dragging. The owner picked this direction ("F
-Signal", with calmer reds) in December 2026, replacing the hexdump, which is in
+Signal") in December 2026, replacing the hexdump, which is in
 git history along with its XOR puzzle.
 
 - **Noise is grey, only signal is red.** The ramps in `src/lib/waterfall.ts` do
@@ -134,8 +134,8 @@ then stops, so it needs no pause button. The full waterfall stays on the home pa
   that exact text with a per-response nonce (`withScriptNonce` in
   `worker/index.ts`), so edit the two together. Page revalidation is off for the
   same reason: a 304 would pair an old body with a new nonce.
-- The reds are muted on purpose: the owner found the old ones (`#ec1a40`) too loud
-  and a first softer set (`#b0404c`) too dull, so they sit in between. Red is for
+- The reds are full strength but used sparingly. The owner found them too loud when
+  the noise and whole sections were red, and softer reds too dull. Red is for
   buttons and small accents, not whole sections. Text on a red button is white.
 - No surface stays dark on the light theme any more. If you add one, set the
   accent tokens back to their dark values inside it.

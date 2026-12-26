@@ -42,7 +42,7 @@ export default async function OgImage() {
           <div style={{ display: 'flex', height: 72, width: 1064 }}>
             {BITS.map((bit, i) => (
               <div key={i} style={{ display: 'flex', width: 19, height: 72, alignItems: bit ? 'flex-start' : 'flex-end' }}>
-                <div style={{ width: 19, height: 30, backgroundColor: bit ? '#d84a5a' : '#30384a' }} />
+                <div style={{ width: 19, height: 30, backgroundColor: bit ? '#ff2d4b' : '#30384a' }} />
               </div>
             ))}
           </div>
