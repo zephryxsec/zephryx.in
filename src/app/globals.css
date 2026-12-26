@@ -13,9 +13,9 @@
   --color-line: #1c2230;
   --color-line-hot: #3a1520;
 
-  --color-red-blood: #cc5a65;
-  --color-red-core: #b0404c;
-  --color-red-deep: #6b2a35;
+  --color-red-blood: #d84a5a;
+  --color-red-core: #bc3242;
+  --color-red-deep: #74222f;
   --color-red-ash: #2c1a22;
 
   --color-ink: #e8ebef;
@@ -56,8 +56,8 @@
   /* Accent and status colours are tuned for the dark backdrop and fall to
      1.7-3.4:1 on light surfaces, so the light theme gets AA-passing variants. */
   --color-red-ash: #efd2d8;
-  --color-red-blood: #9c2f3c;
-  --color-red-core: #a63a47;
+  --color-red-blood: #a3263a;
+  --color-red-core: #ad2c3c;
   --color-signal: #16704d;
   --color-warn: #7a5410;
 }

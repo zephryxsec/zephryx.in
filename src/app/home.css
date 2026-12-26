@@ -70,7 +70,7 @@
 .sg-net a:focus-visible { outline-offset: -4px; }
 
 /* ---- the threshold: printed on paper in both themes, so its colours are fixed ---- */
-.sg-sq { --paper: #e8ebef; --print: #06070a; --red: #b0404c; background: var(--paper); color: var(--print); }
+.sg-sq { --paper: #e8ebef; --print: #06070a; --red: #bc3242; background: var(--paper); color: var(--print); }
 .sg-sq > p { max-width: 62ch; margin-top: 20px; color: #1c2230; }
 .sg-hist { display: flex; align-items: flex-end; gap: 2px; height: clamp(220px, 32vh, 340px); margin-top: 40px; }
 .sg-hist i { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; height: 100%; }

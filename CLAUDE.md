@@ -134,7 +134,8 @@ then stops, so it needs no pause button. The full waterfall stays on the home pa
   that exact text with a per-response nonce (`withScriptNonce` in
   `worker/index.ts`), so edit the two together. Page revalidation is off for the
   same reason: a 304 would pair an old body with a new nonce.
-- The reds are muted on purpose: the owner found the old ones too loud. Red is for
+- The reds are muted on purpose: the owner found the old ones (`#ec1a40`) too loud
+  and a first softer set (`#b0404c`) too dull, so they sit in between. Red is for
   buttons and small accents, not whole sections. Text on a red button is white.
 - No surface stays dark on the light theme any more. If you add one, set the
   accent tokens back to their dark values inside it.
