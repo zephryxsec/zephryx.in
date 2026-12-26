@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import PageSignal from '@/components/PageSignal';
 import TraceReadout from '@/components/TraceReadout';
 import { buildMetadata } from '@/lib/metadata';
 import '../pages.css';
@@ -6,7 +8,7 @@ import '../pages.css';
 export const metadata: Metadata = buildMetadata({
   title: 'What your browser leaks',
   description:
-    'Every site you open reads this the moment you arrive — browser, screen, timezone, where you came from. This page shows it back to you, computes it entirely in your browser, and sends none of it anywhere.',
+    'Every site you open can read this the moment you arrive: browser, screen, timezone, where you came from. This page shows it back to you, and says what the visit itself gave away.',
   path: '/trace/',
 });
 
@@ -14,7 +16,7 @@ const MEANS: ReadonlyArray<[field: string, what: string]> = [
   ['browser · engine', 'Your user-agent string, parsed. Every request you make carries it in a header, to every site.'],
   ['screen · viewport', 'Resolution, pixel density and window size. Together these narrow down your exact device fast.'],
   ['timezone · languages', 'Your clock offset and language order. High-signal: most people in a city share few combinations.'],
-  ['came from', 'The Referer header — the page you were on before this one. Sites use it to see where traffic starts.'],
+  ['came from', 'The site you were on before this one, if your browser passed it on. Sites use it to see where traffic starts.'],
   ['network · hardware', 'Connection class, CPU cores, memory. The browser volunteers these for performance tuning.'],
   ['signals', 'Whether cookies are on, and whether you set Do Not Track / Global Privacy Control. Few people do.'],
 ];
@@ -23,14 +25,18 @@ export default function TracePage() {
   return (
     <div className="pg">
       <section className="pg-hero">
+        <PageSignal kind="agent" caption="On air in bits: your own user-agent string" />
         <h1>What your browser leaks</h1>
         <p className="pg-lede">
-          Open any website and it learns this about you before you click anything. Here is the same read, shown back to
-          you — and then thrown away.
+          Any website you open can read this about you before you click anything. Here it is, shown back to you.
         </p>
         <p className="pg-note">
-          Everything below is computed in your browser. Nothing is sent to a server, logged, or kept past this tab —
-          there is no server call on this page to send it with.
+          The list is worked out in your browser, and this page&apos;s code sends it nowhere. Opening the page still took
+          a request to a server, like any page does.{' '}
+          <Link href="#ip" className="pg-in">
+            What that gave away
+          </Link>
+          .
         </p>
       </section>
 
@@ -45,7 +51,7 @@ export default function TracePage() {
       <section className="pg-row" id="fields">
         <header>
           <h2>2. What each line is</h2>
-          <p>None of it is a bug or a trick — it is what the web platform hands out by design.</p>
+          <p>None of it is a bug or a trick. Browsers hand it out by design.</p>
         </header>
         <ol className="pg-list">
           {MEANS.map(([field, what]) => (
@@ -61,20 +67,24 @@ export default function TracePage() {
 
       <section className="pg-row" id="ip">
         <header>
-          <h2>3. Why your IP isn’t here</h2>
-          <p>The one thing a page like this cannot show you.</p>
+          <h2>3. What the visit gave away</h2>
+          <p>The part a page can&apos;t show you from inside your browser.</p>
         </header>
         <div>
           <p>
-            Your IP address, and the rough location it maps to, are not in the list above. A browser never exposes them
-            to page scripts — they travel in the connection itself, which only a server sees. To print your IP, this
-            page would have to call a server and ask. It doesn’t, so it can’t, so it doesn’t.
+            Your IP address isn&apos;t in the list, because a browser doesn&apos;t hand it to a page&apos;s scripts. The
+            server does see it, or it couldn&apos;t answer you.
           </p>
           <p>
-            That is the whole difference. A real site logs every field above on its own machine, tied to your IP, the
-            moment you connect. This page is a static file: it reads you, shows you, and forgets you when you close the
-            tab. If you want the version that keeps nothing even in your browser, turn off JavaScript and reload — the
-            panel goes dark, because there is nothing left to read you with.
+            This site runs on Cloudflare. So your request reached Cloudflare with your IP address, your user-agent
+            string and, if your browser sent it, the page you came from. Request logging is switched on for this site.
+          </p>
+          <p>
+            Cloudflare also adds its own analytics script to these pages, unless your browser blocks it. It isn&apos;t in
+            the code I wrote, and the list above isn&apos;t passed to it.
+          </p>
+          <p>
+            One thing stays in your browser: the visit count. Clear this site&apos;s data and it starts again.
           </p>
         </div>
       </section>

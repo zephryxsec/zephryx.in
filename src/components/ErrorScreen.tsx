@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PageSignal from '@/components/PageSignal';
 import ServerAnswer from '@/components/ServerAnswer';
 import '@/app/pages.css';
 
@@ -20,6 +21,7 @@ export default function ErrorScreen({
   return (
     <div className="pg">
       <section className="pg-hero pg-hero--error">
+        <PageSignal kind="noise" caption="Only noise on this one" />
         <p className="pg-code" aria-hidden="true">
           {code}
         </p>

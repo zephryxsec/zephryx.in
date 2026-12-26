@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import PageSignal from '@/components/PageSignal';
+import SignalPortrait from '@/components/SignalPortrait';
 import { SITE } from '@/lib/site';
 import { buildMetadata } from '@/lib/metadata';
 import '../pages.css';
@@ -104,12 +106,14 @@ export default function WhoamiPage() {
         <div className="pg-hero">
           <h1>Decoded</h1>
           <p className="pg-lede">
-            The home page has me as a signal. Here&apos;s the same person in plain words: {SITE.name}, Zeph to most
+            The home page has me as a noisy signal. Here&apos;s the same person, cleaned up and in plain words: {SITE.name}, Zeph to most
             people, 23, working as a SOC analyst in India.
           </p>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/whoami/operator.webp" alt={`Illustrated portrait of ${SITE.name} holding a mug`} width={1000} height={1000} />
+        <div className="pg-face">
+          <PageSignal kind="carrier" />
+          <SignalPortrait clean alt={`Illustrated portrait of ${SITE.name} holding a mug`} />
+        </div>
       </section>
 
       <section className="pg-row">

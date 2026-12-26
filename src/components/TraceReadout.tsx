@@ -1,26 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import CopyValue from '@/components/CopyValue';
 
 /**
- * What your own browser hands every site, read live in the browser and sent
- * nowhere. This is the honest version of a "we tracked you" card: it shows the
- * visitor what they expose, then says plainly that none of it left the machine
- * and that the one thing missing — the IP — is missing because it needs a
- * server this page never calls.
- *
- * Rendered only after mount (like CopyValue): without JavaScript there is
- * nothing to read, so a visible-but-empty table would be a lie. The server
- * renders the static fallback below instead.
- *
- * Byte offsets are counted from the values themselves, the same rule the home
- * page holds to — never typed.
+ * What this browser tells any page that asks, read live. The values are never
+ * sent anywhere by this component; the page around it says what the request
+ * itself gave away. Without JavaScript there is nothing to read, so a sentence
+ * stands in for the list.
  */
 
-type Row = { key: string; value: string; tone?: 'ink' | 'signal' | 'warn' };
-
-const byteLen = (s: string) => new TextEncoder().encode(s).length;
+type Row = [key: string, value: string];
 
 /** A small, honest UA read: name what we can, say "unknown" when we cannot. */
 function readBrowser(): { browser: string; engine: string; system: string } {
@@ -71,12 +61,10 @@ function pad(n: number) {
 
 export default function TraceReadout() {
   const [rows, setRows] = useState<Row[] | null>(null);
-  const [onPage, setOnPage] = useState('00:00');
-  const [plain, setPlain] = useState('');
-  const started = useRef(0);
+  const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
-    started.current = Date.now();
+    const started = Date.now();
     const { browser, engine, system } = readBrowser();
 
     const dpr = window.devicePixelRatio || 1;
@@ -92,7 +80,7 @@ export default function TraceReadout() {
       .filter(Boolean)
       .join(', ');
 
-    let from = 'typed or bookmarked';
+    let from = 'not given';
     try {
       if (document.referrer) from = new URL(document.referrer).hostname;
     } catch {
@@ -126,98 +114,49 @@ export default function TraceReadout() {
     } catch {
       visits = 1;
     }
-    const ordinal = visits === 1 ? '1st' : visits === 2 ? '2nd' : visits === 3 ? '3rd' : `${visits}th`;
+    const size = () => `${window.innerWidth}×${window.innerHeight}`;
+    setRows([
+      ['browser', `${browser} · ${engine}`],
+      ['system', system],
+      ['screen', screenStr],
+      ['viewport', size()],
+      ['timezone', `${tz} · ${offStr}`],
+      ['arrived', `${arrived}, your time`],
+      ['languages', langs || 'not reported'],
+      ['came from', from],
+      ['network', network],
+      ['signals', `cookies ${navigator.cookieEnabled ? 'on' : 'off'} · Do Not Track ${dnt ? 'on' : 'not set'} · Global Privacy Control ${gpc ? 'on' : 'not set'}`],
+      ['visits', visits === 1 ? 'first from this browser' : `${visits} from this browser`],
+    ]);
 
-    const base: Row[] = [
-      { key: 'browser', value: `${browser} · ${engine}` },
-      { key: 'system', value: system },
-      { key: 'screen', value: screenStr },
-      { key: 'viewport', value: `${window.innerWidth}×${window.innerHeight}` },
-      { key: 'timezone', value: `${tz} · ${offStr}` },
-      { key: 'arrived', value: `${arrived} local` },
-      { key: 'languages', value: langs || 'not reported' },
-      { key: 'came from', value: from },
-      { key: 'network', value: network },
-      {
-        key: 'signals',
-        value: `cookies ${navigator.cookieEnabled ? 'on' : 'off'} · DNT ${dnt || gpc ? 'on' : 'unset'}`,
-        tone: dnt || gpc ? 'signal' : 'warn',
-      },
-      { key: 'visits', value: `${ordinal} from this browser`, tone: 'ink' },
-    ];
-    setRows(base);
-    setPlain(base.map((r) => `${r.key.padEnd(10)} ${r.value}`).join('\n'));
-
-    const onResize = () =>
-      setRows((rs) => rs && rs.map((r) => (r.key === 'viewport' ? { ...r, value: `${window.innerWidth}×${window.innerHeight}` } : r)));
+    const onResize = () => setRows((rs) => rs && rs.map((r): Row => (r[0] === 'viewport' ? ['viewport', size()] : r)));
     window.addEventListener('resize', onResize);
-
-    const tick = window.setInterval(() => {
-      const s = Math.floor((Date.now() - started.current) / 1000);
-      setOnPage(`${pad(Math.floor(s / 60))}:${pad(s % 60)}`);
-    }, 1000);
-
+    const tick = window.setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
     return () => {
       window.removeEventListener('resize', onResize);
       window.clearInterval(tick);
     };
   }, []);
 
-  if (!rows) {
-    return (
-      <div className="border border-line bg-abyss p-5 font-mono text-[13px] leading-relaxed text-ink-faint">
-        This panel reads your browser live, in your browser. With JavaScript off there is nothing to read — which is
-        itself the point: a static page like this one learns nothing about you.
-      </div>
-    );
-  }
-
-  let offset = 0;
-  const toneClass = { ink: 'text-ink', signal: 'text-signal', warn: 'text-warn' } as const;
+  if (!rows) return <p>This list is read by JavaScript in your browser. Without it, there is nothing to show here.</p>;
 
   return (
-    <div className="border border-line bg-abyss">
-      <div className="flex items-center gap-2.5 border-b border-line px-4 py-3 font-mono text-[13px] text-ink-dim">
-        <span className="h-[7px] w-[7px] bg-red-core" aria-hidden />
-        <b className="font-semibold tracking-[0.04em] text-ink">what your browser just told me</b>
-        <span className="ml-auto text-[12px] text-ink-dim">read live · 0 bytes sent</span>
-      </div>
-
-      <div role="list" aria-label="Signals your browser exposed">
-        {rows.map((r) => {
-          const row = (
-            <div
-              key={r.key}
-              role="listitem"
-              className="grid grid-cols-[62px_120px_1fr] gap-4 border-t border-line/60 px-4 py-2 font-mono text-[13.5px] first:border-t-0 [font-variant-ligatures:none]"
-            >
-              <span className="text-ink-dim">{`0x${offset.toString(16).padStart(2, '0')}`}</span>
-              <span className="text-ink-dim">{r.key}</span>
-              <span className={r.tone ? toneClass[r.tone] : 'text-ink'}>{r.value}</span>
-            </div>
-          );
-          offset += byteLen(r.value);
-          return row;
-        })}
-      </div>
-
-      <div className="flex items-center gap-4 border-t border-line bg-elevated px-4 py-3">
-        <span className="font-mono text-[28px] font-bold leading-none tracking-tight text-signal tabular-nums">{onPage}</span>
-        <span className="font-mono text-[12.5px] leading-snug text-ink-dim">
-          on this page, counting
-          <br />
-          and never leaving your machine
-        </span>
-        <span className="ml-auto flex items-center gap-2">
-          <CopyValue value={plain} label="this readout" />
-        </span>
-      </div>
-
-      <div className="border-t border-line px-4 py-3.5 font-mono text-[12.5px] leading-[1.7] text-ink-dim">
-        <span className="text-signal">stored here:</span> a visit counter, in your browser only ·{' '}
-        <span className="text-signal">sent anywhere:</span> nothing
-        <br />
-        no IP address — that needs a server, and this page never calls one.
+    <div className="pg-read">
+      <dl>
+        {rows.map(([key, value]) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>on this page</dt>
+          <dd>{`${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`}</dd>
+        </div>
+      </dl>
+      <div className="pg-actions">
+        <p>The visit count is saved in this browser. The rest is read fresh each time.</p>
+        <CopyValue value={rows.map(([k, v]) => `${k.padEnd(10)} ${v}`).join('\n')} label="this list" />
       </div>
     </div>
   );

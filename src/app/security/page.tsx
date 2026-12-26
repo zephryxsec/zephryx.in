@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import PageSignal from '@/components/PageSignal';
 import CopyValue from '@/components/CopyValue';
 import { SITE, DISCLOSURE_ADDRESS } from '@/lib/site';
 import { buildMetadata } from '@/lib/metadata';
@@ -62,6 +63,7 @@ export default function SecurityPage() {
   return (
     <div className="pg">
       <section className="pg-hero">
+        <PageSignal kind="chirp" caption="A sweep, looking for a way in" />
         <h1>Break my stuff</h1>
         <p className="pg-lede">
           Then tell me how. No bounty, no legal theatre: an honest reply, a fix, and public credit if you want it.
