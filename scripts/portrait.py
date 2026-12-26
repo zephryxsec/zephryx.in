@@ -1,4 +1,4 @@
-"""Make public/whoami/portrait.webp, the About picture, from operator.webp.
+"""Make public/whoami/portrait.webp, the picture on the home page and About, from operator.webp.
 
 Cuts out the background, turns the drawing grey-blue, keeps its own reds in the
 site's red, and adds a red light on the side the signal is on.

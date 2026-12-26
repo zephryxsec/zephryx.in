@@ -105,7 +105,7 @@ export default function WhoamiPage() {
         <div className="pg-hero">
           <h1>Decoded</h1>
           <p className="pg-lede">
-            The home page has me as a noisy signal. Here&apos;s the same person, cleaned up and in plain words: {SITE.name}, Zeph to most
+            The home page is all signals. Here&apos;s the person sending them, in plain words: {SITE.name}, Zeph to most
             people, 23, working as a SOC analyst in India.
           </p>
         </div>
