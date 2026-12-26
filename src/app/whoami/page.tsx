@@ -104,7 +104,7 @@ export default function WhoamiPage() {
         <div className="pg-hero">
           <h1>Decoded</h1>
           <p className="pg-lede">
-            The home page has me in bytes. Here&apos;s the same person in plain words: {SITE.name}, Zeph to most
+            The home page has me as a signal. Here&apos;s the same person in plain words: {SITE.name}, Zeph to most
             people, 23, working as a SOC analyst in India.
           </p>
         </div>

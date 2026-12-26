@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { bytesOf } from '@/lib/hexdump';
+import { bytesOf } from '@/lib/bytes';
 
 /* Mirror the server-side caps so the UI fails fast and identically. */
 const LIMITS = {

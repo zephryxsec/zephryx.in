@@ -17,7 +17,7 @@ export default function CopyButton({ value, children }: { value: string; childre
     <>
       <button
         type="button"
-        className="hx-btn hx-js"
+        className="sg-btn sg-btn--line sg-js"
         onClick={() => void copyText(value).then((ok) => setResult(ok ? 'Copied' : 'Copy failed'))}
       >
         {result ?? children}

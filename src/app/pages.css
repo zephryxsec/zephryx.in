@@ -1,6 +1,6 @@
 /* ============================================================
    Inner pages. Same type, gutter, rows and buttons as the home page, without
-   its hexdump: that idea belongs to the home page only. Prefix `pg-`.
+   its waterfall: that idea belongs to the home page only. Prefix `pg-`.
    ============================================================ */
 
 .pg { padding-top: 64px; font-size: 17px; line-height: 1.65; }
@@ -13,11 +13,11 @@
 .pg a.pg-in { color: var(--color-ink); border-bottom: 1px solid var(--color-red-blood); }
 .pg a.pg-in:hover { color: var(--color-red-blood); }
 
-.pg-hero { padding: clamp(56px, 8vw, 120px) var(--hx-g) clamp(40px, 5vw, 72px); border-bottom: 1px solid var(--color-line); }
+.pg-hero { padding: clamp(56px, 8vw, 120px) var(--page-g) clamp(40px, 5vw, 72px); border-bottom: 1px solid var(--color-line); }
 .pg .pg-lede { max-width: 46ch; margin-top: 26px; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.55; }
 
 /* A section: its name in the left column, its content in the right one. */
-.pg-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: 24px clamp(24px, 4vw, 72px); padding: clamp(44px, 5vw, 80px) var(--hx-g); border-bottom: 1px solid var(--color-line); scroll-margin-top: 64px; }
+.pg-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: 24px clamp(24px, 4vw, 72px); padding: clamp(44px, 5vw, 80px) var(--page-g); border-bottom: 1px solid var(--color-line); scroll-margin-top: 64px; }
 .pg-row > header h2 { position: sticky; top: 96px; }
 .pg-row > header p { margin-top: 12px; font-size: 15.5px; }
 
@@ -35,15 +35,16 @@
 .pg-list h3 + p { margin-top: 6px; }
 .pg-list--num > li { grid-template-columns: 2em minmax(0, 1fr); }
 
-.pg-btn { display: inline-flex; align-items: center; min-height: 50px; padding: 12px 22px; background: var(--color-red-core); color: var(--color-void); font: 700 16px/1.4 var(--font-mono); cursor: pointer; }
-.pg-btn:hover { background: var(--color-red-blood); }
+.pg-btn { display: inline-flex; align-items: center; min-height: 50px; padding: 12px 22px; background: var(--color-red-core); color: #fff; font: 700 16px/1.4 var(--font-mono); cursor: pointer; }
+.pg-btn:hover { background: color-mix(in srgb, var(--color-red-core) 82%, #000); }
 .pg-btn:disabled { opacity: 0.6; cursor: progress; }
 .pg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 28px; }
 
-.pg-end { padding: clamp(44px, 6vw, 90px) var(--hx-g); background: var(--color-red-core); color: var(--color-void); }
-.pg-end p { margin-top: 12px; color: inherit; }
-.pg-end .pg-btn { background: var(--color-void); color: var(--color-ink); }
-.pg-end :focus-visible, .pg-btn:focus-visible { outline-color: currentColor; }
+.pg-end { padding: clamp(44px, 6vw, 90px) var(--page-g); background: var(--color-abyss); }
+.pg-end p { margin-top: 12px; }
+.pg-end .pg-btn + .pg-btn { background: none; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink-faint); }
+.pg-end .pg-btn + .pg-btn:hover { box-shadow: inset 0 0 0 2px var(--color-ink); }
+.pg-btn:focus-visible { outline-color: var(--color-ink); }
 
 /* ---- About ---- */
 .pg-me { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--color-line); }
@@ -53,8 +54,8 @@
 /* ---- Tools ---- */
 .pg-sym { width: 100%; border-collapse: collapse; background: var(--color-abyss); font: 15px/1.6 var(--font-mono); }
 .pg-sym :is(th, td) { padding: 16px 18px 16px 0; border-bottom: 1px solid var(--color-line); text-align: left; }
-.pg-sym tr > :first-child { padding-left: var(--hx-g); }
-.pg-sym tr > :last-child { padding-right: var(--hx-g); }
+.pg-sym tr > :first-child { padding-left: var(--page-g); }
+.pg-sym tr > :last-child { padding-right: var(--page-g); }
 .pg-sym thead th { font-weight: 500; color: var(--color-ink-dim); }
 .pg-sym tbody th { font-size: 20px; color: var(--color-ink); }
 .pg-sym tbody th a { border-bottom: 2px solid var(--color-red-blood); }
@@ -84,7 +85,7 @@
 
 /* ---- Contact ---- */
 .pg-write { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-bottom: 1px solid var(--color-line); }
-.pg-form { display: grid; gap: 24px; align-content: start; padding: clamp(36px, 4vw, 64px) var(--hx-g); }
+.pg-form { display: grid; gap: 24px; align-content: start; padding: clamp(36px, 4vw, 64px) var(--page-g); }
 .pg-form__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 24px; }
 .pg-form label { display: block; margin-bottom: 8px; font: 700 16px/1.4 var(--font-mono); }
 .pg-form label span { font-weight: 400; color: var(--color-ink-dim); }
@@ -96,7 +97,7 @@
 .pg-say:not(:empty) { padding: 14px 16px; border: 1px solid; color: var(--color-ink); }
 .pg-say.is-ok:not(:empty) { border-color: var(--color-signal); }
 .pg-say.is-bad:not(:empty) { border-color: var(--color-red-blood); }
-.pg-req { padding: clamp(36px, 4vw, 64px) var(--hx-g); border-left: 1px solid var(--color-line); background: var(--color-abyss); }
+.pg-req { padding: clamp(36px, 4vw, 64px) var(--page-g); border-left: 1px solid var(--color-line); background: var(--color-abyss); }
 .pg-req > div { position: sticky; top: 96px; }
 .pg-req h2 { font-size: 20px; letter-spacing: -0.02em; }
 .pg-req pre { overflow-y: auto; max-height: 340px; margin: 18px 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.75 var(--font-mono); color: var(--color-ink); }
@@ -112,7 +113,7 @@
 @media (max-width: 639px) {
   .pg-list:not(.pg-list--num) > li { grid-template-columns: minmax(0, 1fr); }
   .pg-sym thead, .pg-sym td.is-extra { display: none; }
-  .pg-sym tr { display: block; padding: 16px var(--hx-g); border-bottom: 1px solid var(--color-line); }
+  .pg-sym tr { display: block; padding: 16px var(--page-g); border-bottom: 1px solid var(--color-line); }
   .pg-sym tbody :is(th, td) { display: block; padding: 2px 0 !important; border: 0; }
   .pg-table tbody :is(th, td) { padding-right: 10px; }
 }

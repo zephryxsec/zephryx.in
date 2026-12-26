@@ -36,10 +36,9 @@ research content. `src/lib/attack.ts` also stayed, but only its lookup half
 techniques a tool exercises. The coverage model went with the content it
 reads.
 
-The front page states figures only when it can recount them from this repo's
-own files. It currently states none about the work: the only numbers on it are
-byte offsets and sizes counted from its own text. The sibling sites are rows that link out, not stale
-copies of indexes that live elsewhere.
+The front page states figures only when it can count them itself: the number of
+signals and tools, and the simulated threshold totals. The sibling sites are
+sections that link out, not stale copies of indexes that live elsewhere.
 
 ## Anything a reader might copy gets a copy control
 
@@ -73,32 +72,30 @@ Rules the implementation follows, worth keeping if you extend it:
   dark backdrop and get darker values on the light theme. Put result colour on
   the border and keep the text on an ink token.
 
-## The home page is a hexdump of itself
+## The home page is a radio waterfall
 
-The home page is laid out like an ELF file: a section table, then every line of
-text at its byte offset, with an inspector that shows the UTF-8 bytes of the line
-under the pointer (a strip at the bottom below 1080px). The owner picked this
-direction ("D, Hexdump") in December 2026, replacing "A, Logged", which is in
-git history (#79).
+Most of the band is noise, and seven signals on it lead to the parts of the site.
+You tune with the slider or by dragging. The owner picked this direction ("F
+Signal", with calmer reds) in December 2026, replacing the hexdump, which is in
+git history along with its XOR puzzle.
 
-- **Every number is counted, never typed.** `layOut()` and `pack()` in
-  `src/app/page.tsx` work out offsets and sizes at build time from the text the
-  page prints. To change the page, edit the text. Never hardcode an offset.
-- **`data-offset` and `data-text` are load-bearing.** `HexInspector` reads the
-  bytes from the text node inside `data-text`, so keep it a single text node and
-  put nothing else in it.
-- **The portrait is made of the image's own bytes.** `HexPortrait` fetches
-  `operator-720.webp` and writes its first bytes over the brightness map in
-  `src/lib/portraitCells.ts`. After changing the picture, run
-  `python3 scripts/portrait-cells.py` and check `CROP`.
-- **`BOTH_SIDES` in `src/app/page.tsx` makes claims about real log sources.**
-  Check changes against vendor documentation or a capture. Two that are easy to
-  get wrong: older CAs leave the SAN out of 4886/4887, and Kerberoasting is not
-  only RC4 any more.
-- `LEFTOVER` is a small XOR puzzle. Don't write its answer in the repo, which is
-  public. If you change it, solve it once before shipping.
-- Everything is server-rendered. Without JavaScript the inspector and copy
-  buttons (`hx-js`) are hidden and the plain portrait is shown.
+- **Noise is grey, only signal is red.** The ramps in `src/lib/waterfall.ts` do
+  this, one per theme. They are canvas colours, so they don't follow the tokens:
+  change both together.
+- **Each signal has its own shape and sound** (`SHAPE` and `mix()` in
+  `SignalBand.tsx`). Writeups really sends ZEPHRYX as 8-bit ASCII on two tones, and
+  Contact really keys CQ CQ DE ZEPHRYX in Morse. Keep those true.
+- `SIGNALS` in `src/app/page.tsx` drives the band and the strip. Each `section`
+  must be the id of a `data-spy` element on the page.
+- **`BOTH_SIDES` makes claims about real log sources.** Check changes against
+  vendor documentation or a capture. Two that are easy to get wrong: older CAs
+  leave the SAN out of 4886/4887, and Kerberoasting is not only RC4 any more. Its
+  `marks` are a drawing, and the threshold's scores are simulated. The page says
+  both, so keep those lines.
+- The sound is the soft one the owner chose: low notes and a dull hiss. Sound starts
+  only when someone asks. With reduced motion the band starts paused.
+- Every section is server-rendered. Without JavaScript the tuner and the strip
+  (`sg-js`, `sg-strip`) are hidden and the plain portrait is shown.
 - In-page `#hash` links must be `next/link`, not a plain `<a>`. The router ignores
   history entries it didn't create, so Back from another page would do nothing.
 
@@ -106,7 +103,7 @@ git history (#79).
 
 About, Tools, each tool, Contact, the disclosure policy and the error pages share
 `src/app/pages.css` (prefix `pg-`): a section's name on the left, its content on
-the right, and one red block at the end. The hexdump stays on the home page.
+the right, and one closing block at the end. The waterfall stays on the home page.
 
 - **Show real things, never staged ones.** `ToolProof` prints `run` and `results`
   from `src/lib/arsenal.ts`. Paste real output from a real run, and say when a
@@ -116,13 +113,13 @@ the right, and one red block at the end. The hexdump stays on the home page.
 - The panel beside the contact form prints the same object the form sends
   (`payload()` in `ContactForm.tsx`). A new field must go through `payload()`, and
   if the Worker starts adding something to the mail, the text there must say so.
-- `--hx-g` in `globals.css` is the page gutter. The bar and the footer use it too.
+- `--page-g` in `globals.css` is the page gutter. The bar and the footer use it too.
 - No `$` prompts, window dots, blinking cursors, glitch text or skill percentages.
 
 ## Other things worth knowing
 
 - The interactive terminal that used to sit in the homepage hero is gone.
-  Don't resurrect it; see "The home page is a hexdump of itself" for what replaced it.
+  Don't resurrect it; see "The home page is a radio waterfall" for what replaced it.
 - The build is the validator: `attackUrl()` throws on a technique id that is not
   in `src/lib/attack.ts`, so a typo in a tool or in `BOTH_SIDES` fails
   `npm run build`.
@@ -130,6 +127,8 @@ the right, and one red block at the end. The hexdump stays on the home page.
   that exact text with a per-response nonce (`withScriptNonce` in
   `worker/index.ts`), so edit the two together. Page revalidation is off for the
   same reason: a 304 would pair an old body with a new nonce.
+- The reds are muted on purpose: the owner found the old ones too loud. Red is for
+  buttons and small accents, not whole sections. Text on a red button is white.
 - No surface stays dark on the light theme any more. If you add one, set the
   accent tokens back to their dark values inside it.
 - `npm run lint` is not usable — there's no ESLint config, so `next lint` drops

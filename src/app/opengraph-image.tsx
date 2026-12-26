@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
-import { bytesOf, hex } from '@/lib/hexdump';
 import { SERVICES_OPEN, SITE } from '@/lib/site';
 
 /**
- * Static share card: the name as the bytes that spell it, like the home page.
+ * Static share card: the name, under its own ASCII bits sent as two tones,
+ * the way the Writeups signal on the home page sends it.
  * `output: 'export'` bakes it into a PNG at build time. The font is read from
  * the repo because next/og can't use next/font.
  */
@@ -17,7 +17,7 @@ export const dynamic = 'force-static';
 const font = (weight: 400 | 700) =>
   readFile(path.join(process.cwd(), `src/assets/share-card/jetbrains-mono-latin-${weight}-normal.woff`));
 
-const BYTES = [...bytesOf(SITE.name), 0];
+const BITS = [...SITE.name].flatMap((c) => [...c.charCodeAt(0).toString(2).padStart(8, '0')]).map(Number);
 
 export default async function OgImage() {
   const [regular, bold] = await Promise.all([font(400), font(700)]);
@@ -38,17 +38,17 @@ export default async function OgImage() {
         }}
       >
         <div style={{ display: 'flex', fontSize: 28, fontWeight: 700 }}>{SITE.domain}</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', width: 1056 }}>
-          {BYTES.map((b, i) => (
-            <div key={i} style={{ display: 'flex', flexDirection: 'column', width: 264, paddingTop: 14 }}>
-              <span style={{ fontSize: 138, fontWeight: 700, lineHeight: 0.95, letterSpacing: -6, color: b ? '#e8ebef' : '#768396' }}>
-                {hex(b)}
-              </span>
-              <span style={{ fontSize: 30, fontWeight: 700, color: b ? '#ff2d4b' : '#768396' }}>
-                {b ? String.fromCharCode(b) : '\\0'}
-              </span>
-            </div>
-          ))}
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', height: 72, width: 1064 }}>
+            {BITS.map((bit, i) => (
+              <div key={i} style={{ display: 'flex', width: 19, height: 72, alignItems: bit ? 'flex-start' : 'flex-end' }}>
+                <div style={{ width: 19, height: 30, backgroundColor: bit ? '#cc5a65' : '#30384a' }} />
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', marginTop: 34, fontSize: 200, fontWeight: 700, lineHeight: 0.95, letterSpacing: -14 }}>
+            {SITE.name}
+          </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', fontSize: 25, lineHeight: 1.5, color: '#98a1af' }}>
           <span>{SITE.craft}</span>
