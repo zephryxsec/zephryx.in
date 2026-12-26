@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import PageSignal from '@/components/PageSignal';
 import ToolProof from '@/components/ToolProof';
 import { TOOLS, getPublicTools } from '@/lib/arsenal';
 import { buildMetadata } from '@/lib/metadata';
@@ -19,6 +20,7 @@ export default function ArsenalPage() {
   return (
     <div className="pg">
       <section className="pg-hero">
+        <PageSignal kind="hop" caption="The Tools signal, hopping across the band" />
         <h1>Tools</h1>
         <p className="pg-lede">
           Anyone can write &ldquo;expert&rdquo; on a portfolio. These you can clone, run and pick apart.

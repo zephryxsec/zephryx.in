@@ -1,6 +1,6 @@
 /* ============================================================
-   Inner pages. Same type, gutter, rows and buttons as the home page, without
-   its waterfall: that idea belongs to the home page only. Prefix `pg-`.
+   Inner pages. Same type, gutter, rows and buttons as the home page, with one
+   signal from its waterfall at the top (PageSignal). Prefix `pg-`.
    ============================================================ */
 
 .pg { padding-top: 64px; font-size: 17px; line-height: 1.65; }
@@ -13,8 +13,15 @@
 .pg a.pg-in { color: var(--color-ink); border-bottom: 1px solid var(--color-red-blood); }
 .pg a.pg-in:hover { color: var(--color-red-blood); }
 
-.pg-hero { padding: clamp(56px, 8vw, 120px) var(--page-g) clamp(40px, 5vw, 72px); border-bottom: 1px solid var(--color-line); }
+.pg-hero { position: relative; overflow: hidden; padding: clamp(56px, 8vw, 120px) var(--page-g) clamp(40px, 5vw, 72px); border-bottom: 1px solid var(--color-line); }
 .pg .pg-lede { max-width: 46ch; margin-top: 26px; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.55; }
+
+/* One signal from the home page's band, beside the title. It fades out towards the text. */
+.pg-sig { position: absolute; inset: 0 0 0 auto; width: 58%; mask-image: linear-gradient(90deg, transparent, #000 55%); }
+.pg-sig canvas { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; image-rendering: pixelated; }
+.pg .pg-sig p { position: absolute; right: var(--page-g); bottom: 18px; max-width: none; padding: 4px 10px; background: var(--color-void); font: 500 14px/1.5 var(--font-mono); color: var(--color-ink-dim); }
+.pg-hero > :not(.pg-sig) { position: relative; }
+@media (min-width: 900px) { .pg-hero:has(.pg-sig) > h1 { max-width: 62%; } }
 
 /* A section: its name in the left column, its content in the right one. */
 .pg-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: 24px clamp(24px, 4vw, 72px); padding: clamp(44px, 5vw, 80px) var(--page-g); border-bottom: 1px solid var(--color-line); scroll-margin-top: 64px; }
@@ -49,7 +56,9 @@
 /* ---- About ---- */
 .pg-me { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--color-line); }
 .pg-me .pg-hero { display: flex; flex-direction: column; justify-content: center; border: 0; }
-.pg-me img { display: block; width: min(46vw, 720px); height: auto; aspect-ratio: 1; object-fit: cover; }
+.pg-face { position: relative; width: min(46vw, 720px); aspect-ratio: 1; }
+.pg-face .pg-sig { width: 100%; mask-image: linear-gradient(90deg, transparent, #000 35%); }
+.pg-face img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---- Tools ---- */
 .pg-sym { width: 100%; border-collapse: collapse; background: var(--color-abyss); font: 15px/1.6 var(--font-mono); }
@@ -80,7 +89,7 @@
 .pg .pg-limit { margin-top: 32px; color: var(--color-ink); }
 
 /* ---- 404, 403, 503 ---- */
-.pg .pg-code { font: 800 clamp(110px, 25vw, 400px)/0.8 var(--font-mono); letter-spacing: -0.07em; color: var(--color-red-blood); }
+.pg .pg-code { font: 800 clamp(110px, 25vw, 400px)/0.8 var(--font-mono); letter-spacing: -0.07em; color: var(--color-ink-faint); }
 .pg-hero--error h1 { margin-top: 44px; font-size: clamp(32px, 4.6vw, 72px); line-height: 1.05; }
 
 /* ---- Contact ---- */
@@ -108,7 +117,12 @@
   .pg-row > header h2, .pg-req > div { position: static; }
   .pg-req { border-left: 0; border-top: 1px solid var(--color-line); }
   .pg-me { grid-template-columns: minmax(0, 1fr); }
-  .pg-me img { order: -1; width: 100%; aspect-ratio: 5 / 4; object-position: 50% 15%; }
+  .pg-face { order: -1; width: 100%; aspect-ratio: 5 / 4; }
+  .pg-face img { object-position: 50% 15%; }
+  .pg-sig { inset: 0 0 auto; width: 100%; height: 150px; mask-image: linear-gradient(#000 60%, transparent); }
+  .pg-hero:has(> .pg-sig) { padding-top: 184px; }
+  .pg-face .pg-sig { height: 100%; mask-image: none; }
+  .pg .pg-sig p { bottom: 34px; font-size: 13px; }
 }
 @media (max-width: 639px) {
   .pg-list:not(.pg-list--num) > li { grid-template-columns: minmax(0, 1fr); }
@@ -121,3 +135,10 @@
 @media (max-width: 319px) {
   .pg-table { overflow-wrap: anywhere; }
 }
+
+/* ---- What your browser leaks ---- */
+.pg-read dl { border-bottom: 1px solid var(--color-line); font: 15px/1.6 var(--font-mono); }
+.pg-read dl div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--color-line); }
+.pg-read dt { color: var(--color-ink-dim); }
+.pg-read dd { overflow-wrap: anywhere; font-weight: 600; color: var(--color-ink); }
+.pg-read .pg-actions { justify-content: space-between; }

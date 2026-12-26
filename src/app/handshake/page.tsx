@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import PageSignal from '@/components/PageSignal';
 import ContactForm from '@/components/ContactForm';
 import CopyValue from '@/components/CopyValue';
 import { MAILBOXES, SERVICES_OPEN, SOCIALS } from '@/lib/site';
@@ -17,6 +18,7 @@ export default function ContactPage() {
   return (
     <div className="pg">
       <section className="pg-hero">
+        <PageSignal kind="morse" caption="On air in Morse: CQ CQ DE ZEPHRYX" />
         <h1>Write to me</h1>
         <p className="pg-lede">
           {SERVICES_OPEN ? 'A penetration test, a' : 'A'} second pair of eyes on your detections, a talk, or something

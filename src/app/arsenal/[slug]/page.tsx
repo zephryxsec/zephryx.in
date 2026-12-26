@@ -5,6 +5,7 @@ import { getPublicTools, getTool } from '@/lib/arsenal';
 import { attackUrl, techniqueName } from '@/lib/attack';
 import { SITE } from '@/lib/site';
 import { buildMetadata } from '@/lib/metadata';
+import PageSignal from '@/components/PageSignal';
 import ToolProof from '@/components/ToolProof';
 import '../../pages.css';
 
@@ -61,6 +62,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
       />
 
       <header className="pg-hero">
+        <PageSignal kind="hop" />
         <h1>{tool.name}</h1>
         <p className="pg-lede">{tool.tagline}.</p>
         <div className="pg-actions">

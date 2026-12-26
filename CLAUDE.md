@@ -76,14 +76,14 @@ Rules the implementation follows, worth keeping if you extend it:
 
 Most of the band is noise, and seven signals on it lead to the parts of the site.
 You tune with the slider or by dragging. The owner picked this direction ("F
-Signal", with calmer reds) in December 2026, replacing the hexdump, which is in
+Signal") in December 2026, replacing the hexdump, which is in
 git history along with its XOR puzzle.
 
 - **Noise is grey, only signal is red.** The ramps in `src/lib/waterfall.ts` do
   this, one per theme. They are canvas colours, so they don't follow the tokens:
   change both together.
-- **Each signal has its own shape and sound** (`SHAPE` and `mix()` in
-  `SignalBand.tsx`). Writeups really sends ZEPHRYX as 8-bit ASCII on two tones, and
+- **Each signal has its own shape and sound** (`SHAPE` in
+  `src/lib/signals.ts`, `mix()` in `SignalBand.tsx`). Writeups really sends ZEPHRYX as 8-bit ASCII on two tones, and
   Contact really keys CQ CQ DE ZEPHRYX in Morse. Keep those true.
 - `SIGNALS` in `src/app/page.tsx` drives the band and the strip. Each `section`
   must be the id of a `data-spy` element on the page.
@@ -103,8 +103,14 @@ git history along with its XOR puzzle.
 
 About, Tools, each tool, Contact, the disclosure policy and the error pages share
 `src/app/pages.css` (prefix `pg-`): a section's name on the left, its content on
-the right, and one closing block at the end. The waterfall stays on the home page.
+the right, and one closing block at the end. Each opens with one signal
+from the home page's band (`PageSignal`): Tools hops, Contact keys Morse, the policy
+sweeps, the error pages have only noise, and `/trace/` sends the visitor's own
+user-agent string as bits. Keep the captions true. It moves for a few seconds and
+then stops, so it needs no pause button. The full waterfall stays on the home page.
 
+- The About picture, `portrait.webp`, is made from `operator.webp` by
+  `scripts/portrait.py`. Change the script and run it again, don't edit the picture.
 - **Show real things, never staged ones.** `ToolProof` prints `run` and `results`
   from `src/lib/arsenal.ts`. Paste real output from a real run, and say when a
   result is not tested. When a tool's output changes, run it again.
@@ -114,6 +120,9 @@ the right, and one closing block at the end. The waterfall stays on the home pag
   (`payload()` in `ContactForm.tsx`). A new field must go through `payload()`, and
   if the Worker starts adding something to the mail, the text there must say so.
 - `--page-g` in `globals.css` is the page gutter. The bar and the footer use it too.
+- `/trace/` makes privacy claims, so they must match what really happens: the code,
+  Worker logging in `wrangler.jsonc`, and what Cloudflare adds. If its analytics are
+  turned off in the dashboard, take that paragraph out.
 - No `$` prompts, window dots, blinking cursors, glitch text or skill percentages.
 
 ## Other things worth knowing
@@ -127,7 +136,8 @@ the right, and one closing block at the end. The waterfall stays on the home pag
   that exact text with a per-response nonce (`withScriptNonce` in
   `worker/index.ts`), so edit the two together. Page revalidation is off for the
   same reason: a 304 would pair an old body with a new nonce.
-- The reds are muted on purpose: the owner found the old ones too loud. Red is for
+- The reds are full strength but used sparingly. The owner found them too loud when
+  the noise and whole sections were red, and softer reds too dull. Red is for
   buttons and small accents, not whole sections. Text on a red button is white.
 - No surface stays dark on the light theme any more. If you add one, set the
   accent tokens back to their dark values inside it.

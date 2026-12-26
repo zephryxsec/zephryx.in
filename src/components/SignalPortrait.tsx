@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { isLight, noiseMap, onThemeChange, toneMap } from '@/lib/waterfall';
 
-const SRC = '/whoami/operator-720.webp';
 const N = 230;
+const SRC = '/whoami/operator-720.webp';
 
 /**
  * The portrait, received line by line. The plain background is found by filling
