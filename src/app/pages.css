@@ -58,10 +58,7 @@
 .pg-me .pg-hero { display: flex; flex-direction: column; justify-content: center; border: 0; }
 .pg-face { position: relative; width: min(46vw, 720px); aspect-ratio: 1; }
 .pg-face .pg-sig { width: 100%; mask-image: linear-gradient(90deg, transparent, #000 35%); }
-.pg-pic { position: relative; height: 100%; }
-.pg-pic :is(canvas, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Shown without JavaScript, on top of the canvas that can't draw. */
-.pg-pic img { position: absolute; inset: 0; }
+.pg-face img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---- Tools ---- */
 .pg-sym { width: 100%; border-collapse: collapse; background: var(--color-abyss); font: 15px/1.6 var(--font-mono); }
@@ -121,7 +118,7 @@
   .pg-req { border-left: 0; border-top: 1px solid var(--color-line); }
   .pg-me { grid-template-columns: minmax(0, 1fr); }
   .pg-face { order: -1; width: 100%; aspect-ratio: 5 / 4; }
-  .pg-pic :is(canvas, img) { object-position: 50% 15%; }
+  .pg-face img { object-position: 50% 15%; }
   .pg-sig { inset: 0 0 auto; width: 100%; height: 150px; mask-image: linear-gradient(#000 60%, transparent); }
   .pg-hero:has(> .pg-sig) { padding-top: 184px; }
   .pg-face .pg-sig { height: 100%; mask-image: none; }

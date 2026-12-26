@@ -109,6 +109,8 @@ sweeps, the error pages have only noise, and `/trace/` sends the visitor's own
 user-agent string as bits. Keep the captions true. It moves for a few seconds and
 then stops, so it needs no pause button. The full waterfall stays on the home page.
 
+- The About picture, `portrait.webp`, is made from `operator.webp` by
+  `scripts/portrait.py`. Change the script and run it again, don't edit the picture.
 - **Show real things, never staged ones.** `ToolProof` prints `run` and `results`
   from `src/lib/arsenal.ts`. Paste real output from a real run, and say when a
   result is not tested. When a tool's output changes, run it again.

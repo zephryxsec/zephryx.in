@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageSignal from '@/components/PageSignal';
-import SignalPortrait from '@/components/SignalPortrait';
 import { SITE } from '@/lib/site';
 import { buildMetadata } from '@/lib/metadata';
 import '../pages.css';
@@ -112,7 +111,14 @@ export default function WhoamiPage() {
         </div>
         <div className="pg-face">
           <PageSignal kind="carrier" />
-          <SignalPortrait clean alt={`Illustrated portrait of ${SITE.name} holding a mug`} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/whoami/portrait.webp"
+            alt={`Illustrated portrait of ${SITE.name} holding a mug`}
+            width={1000}
+            height={1000}
+            fetchPriority="high"
+          />
         </div>
       </section>
 
