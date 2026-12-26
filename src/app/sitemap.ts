@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/whoami/`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE.url}/arsenal/`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE.url}/security/`, lastModified: now, changeFrequency: 'yearly', priority: 0.7 },
+    { url: `${SITE.url}/trace/`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE.url}/handshake/`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
   ];
 
