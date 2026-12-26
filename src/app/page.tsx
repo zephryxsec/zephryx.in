@@ -1,29 +1,28 @@
 import Link from 'next/link';
 import CopyButton from '@/components/CopyButton';
-import HexInspector from '@/components/HexInspector';
-import HexName from '@/components/HexName';
-import HexPortrait from '@/components/HexPortrait';
-import HexStruct, { type StructField } from '@/components/HexStruct';
+import SignalBand, { type Signal } from '@/components/SignalBand';
+import SignalPortrait from '@/components/SignalPortrait';
+import Threshold from '@/components/Threshold';
 import { getPublicTools } from '@/lib/arsenal';
 import { attackUrl } from '@/lib/attack';
-import { bytesOf, hex } from '@/lib/hexdump';
 import { MAILBOXES, SERVICES_OPEN, SITE } from '@/lib/site';
+import { hash } from '@/lib/waterfall';
 import './home.css';
 
 /**
- * The home page as a hexdump of itself: a section table like the one in an ELF
- * file, and every line of text at its real byte offset. Offsets and sizes are
- * counted here at build time from the text the page prints. HexInspector shows
- * the bytes of whatever line the visitor points at.
+ * The home page as a radio waterfall. Most of the band is noise, and each
+ * signal on it is a part of the site. Below it, the same parts in plain text.
  */
 
 /**
  * The attack, and the evidence it leaves for a defender. These are claims about
  * real log sources: check any change against documentation or a capture first.
+ * `marks` is where its events sit in a drawing 100 wide. The page says it is drawn.
  */
 const BOTH_SIDES = [
   {
     attack: 'Kerberoasting',
+    marks: [22, 22.6, 23.1, 23.5, 24.2, 24.6, 25.3, 25.9, 26.4, 27, 27.8, 28.3, 29, 29.7],
     technique: 'T1558.003',
     source: 'Security 4769',
     evidence:
@@ -31,6 +30,7 @@ const BOTH_SIDES = [
   },
   {
     attack: 'ADCS ESC1',
+    marks: [41, 43.5],
     technique: 'T1649',
     source: 'CA 4886, 4887',
     evidence:
@@ -38,6 +38,7 @@ const BOTH_SIDES = [
   },
   {
     attack: 'BloodHound collection',
+    marks: Array.from({ length: 70 }, (_, i) => 30 + i * 0.32 + hash(i) * 0.3),
     technique: 'T1087.002',
     source: 'LDAP, Security 5145',
     evidence:
@@ -45,6 +46,7 @@ const BOTH_SIDES = [
   },
   {
     attack: 'LSASS access',
+    marks: [57],
     technique: 'T1003.001',
     source: 'Sysmon 10',
     evidence:
@@ -52,6 +54,7 @@ const BOTH_SIDES = [
   },
   {
     attack: 'C2 over HTTPS',
+    marks: Array.from({ length: 19 }, (_, i) => 4 + i * 5 + (hash(i + 9) - 0.5) * 1.7),
     technique: 'T1071.001',
     source: 'Zeek conn.log',
     evidence:
@@ -85,17 +88,20 @@ const SITES = [
   {
     body: 'Boxes and investigations written up, dead ends included, plus the Sigma rules and ATT&CK coverage board.',
     href: 'https://writeups.zephryx.in/',
-    host: 'writeups.zephryx.in',
+    id: 'writeups',
+    title: 'Writeups',
   },
   {
     body: 'Written guides and free cheatsheets for the tools and attack paths worth learning first.',
     href: 'https://academy.zephryx.in/',
-    host: 'academy.zephryx.in',
+    id: 'academy',
+    title: 'Academy',
   },
   {
     body: 'Penetration testing for startups and growing businesses: web and API, external network, Active Directory, detection review.',
     href: 'https://security.zephryx.in/services/',
-    host: 'security.zephryx.in',
+    id: 'services',
+    title: 'Services',
   },
 ] as const;
 
@@ -103,242 +109,202 @@ const contact = MAILBOXES.find((m) => m.purpose === 'General');
 if (!contact) throw new Error('MAILBOXES has no General entry');
 const CONTACT_ADDRESS: string = contact.address;
 
-/** A small puzzle: one-byte XOR. The answer is deliberately not written down here. */
-const LEFTOVER =
-  '6D 67 6F 4C 45 52 56 53 68 43 5F 52 68 55 4E 43 52 44 68 59 58 43 68 43 5F 52 68 47 56 50 52 4A';
+const TOOLS = getPublicTools();
+const count = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n] ?? String(n);
 
-/* ------------------------------------------------------------- the struct */
-
-const FIELDS: ReadonlyArray<[name: string, value: string | number]> = [
-  ['handle', SITE.name],
-  ['age', 23],
-  ['day_job', 'SOC analyst'],
-  ['passion', 'penetration testing'],
-  ['since', '8th standard'],
-  ['based', 'India, remote'],
-];
-
-/** Lay the fields out back to back: strings with their null terminator, the number in one byte. */
-function pack(): StructField[] {
-  let offset = 0;
-  return FIELDS.map(([name, value]) => {
-    const bytes = typeof value === 'number' ? [value] : [...bytesOf(value), 0];
-    const field = {
-      offset,
-      type: typeof value === 'number' ? `uint8_t ${name}` : `char ${name}[${bytes.length}]`,
-      value: typeof value === 'number' ? String(value) : `"${value}"`,
-      bytes,
-    };
-    offset += bytes.length;
-    return field;
-  });
-}
-
-const STRUCT = pack();
-const STRUCT_SIZE = STRUCT.reduce((n, f) => n + f.bytes.length, 0);
-
-/* ----------------------------------------------------------- the sections */
-
-type Kind = 'text' | 'head' | 'item' | 'host' | 'tool' | 'ref';
-type Line = { kind: Kind; text: string; href?: string };
-type Section = { id: string; title: string; about: string; lines: Line[] };
-
-const SECTIONS: readonly Section[] = [
+const SIGNALS: readonly Signal[] = [
   {
-    id: 'data',
-    title: 'struct operator',
-    about: `Who I am, packed into ${STRUCT_SIZE} bytes, then in words`,
-    lines: [
-      {
-        kind: 'text',
-        text: "I'm 23. I work as a SOC analyst, and penetration testing is my passion outside the job, Active Directory mostly. I break things in the lab, then write up exactly how, with the dead ends still in.",
-      },
-      {
-        kind: 'text',
-        text: 'Where I can, I publish the detection next to the attack, because I go back afterwards and ask what would have caught me.',
-      },
-      { kind: 'ref', text: 'More about me', href: '/whoami/' },
-    ],
+    kind: 'carrier', at: 0.075, name: 'About me', short: 'About', section: 'about',
+    message: '23. SOC analyst by job. Pentester by passion.', href: '/whoami/', open: 'More about me',
   },
   {
-    id: 'text',
-    title: 'What I do',
-    about: 'What I spend my own time on',
-    lines: CAPABILITIES.flatMap((c): Line[] => [
-      { kind: 'head', text: c.title },
-      { kind: 'text', text: c.body },
-      ...c.items.map((text): Line => ({ kind: 'item', text })),
-    ]),
+    kind: 'fsk', at: 0.215, name: 'Writeups', short: 'Writeups', section: 'writeups',
+    message: 'Boxes and investigations, dead ends included.', href: SITES[0].href, open: 'Open writeups',
   },
   {
-    id: 'rodata',
-    title: 'What it leaves behind',
-    about: 'Attacks I practise, and the log each one shows up in',
-    lines: BOTH_SIDES.flatMap((s): Line[] => [
-      { kind: 'head', text: s.attack },
-      { kind: 'ref', text: s.technique, href: attackUrl(s.technique) },
-      { kind: 'item', text: s.source },
-      { kind: 'text', text: s.evidence },
-    ]),
+    kind: 'chirp', at: 0.355, name: 'Academy', short: 'Academy', section: 'academy',
+    message: 'Free guides and cheatsheets.', href: SITES[1].href, open: 'Open academy',
   },
   {
-    id: 'dynamic',
-    title: 'Linked against',
-    about: 'The three sites this one links to',
-    lines: SITES.flatMap((s): Line[] => [
-      { kind: 'host', text: s.host, href: s.href },
-      { kind: 'text', text: s.body },
-    ]),
+    kind: 'wide', at: 0.5, name: 'Services', short: 'Services', section: 'services',
+    message: 'Penetration testing for startups and growing businesses.', href: SITES[2].href, open: 'Open services',
   },
   {
-    id: 'symtab',
-    title: "Tools I've shipped",
-    about: 'Small, single-purpose, open source',
-    lines: getPublicTools().flatMap((t): Line[] => [
-      { kind: 'tool', text: t.name, href: `/arsenal/${t.id}/` },
-      { kind: 'text', text: `${t.tagline}. ${t.language}, ${t.status}.` },
-    ]),
+    kind: 'hop', at: 0.645, name: 'Tools', short: 'Tools', section: 'tools',
+    message: `${count(TOOLS.length)} of them, open source.`, href: '/arsenal/', open: 'Open tools',
+  },
+  {
+    kind: 'morse', at: 0.785, name: 'Contact', short: 'Contact', section: 'contact',
+    message: `CQ CQ DE ZEPHRYX. ${CONTACT_ADDRESS}`, href: '/handshake/', open: 'Contact me',
+  },
+  {
+    kind: 'quiet', at: 0.935, name: 'The quiet one', short: 'Noise', section: 'squelch',
+    message: 'Most people stop at the loud signals. You checked the edge of the band.', href: '#squelch', open: 'What it means',
   },
 ];
 
-/** Number every line. The struct sits at the very start of `.data`. */
-function layOut() {
-  let at = 0;
-  return SECTIONS.map((section) => {
-    const start = at;
-    if (section.id === 'data') at += STRUCT_SIZE;
-    const lines = section.lines.map((line) => {
-      const offset = at;
-      at += bytesOf(line.text).length;
-      return { ...line, offset };
-    });
-    return { ...section, lines, start, size: at - start };
-  });
-}
+/* ---- a made-up day of events for the threshold: two bell curves, the attacks a little odder ---- */
+const QUIET = 3000;
+const ATTACKS = 24;
 
-const LAYOUT = layOut();
-
-function DumpLine({ kind, text, href, offset }: Line & { offset: number }) {
-  const line = {
-    className: `hx-b hx-b--${kind}`,
-    'data-offset': offset,
-    'data-label': hex(offset, 8),
+function scores() {
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const normal = () => Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random());
+  const bins = 60;
+  const fill = (n: number, middle: number) => {
+    const out: number[] = Array(bins).fill(0);
+    for (let i = 0; i < n; i++) {
+      const at = Math.floor(((middle + normal() + 3.2) / 9.4) * bins);
+      out[Math.max(0, Math.min(bins - 1, at))]++;
+    }
+    return out;
   };
-  const body = <span data-text="">{text}</span>;
-  if (kind === 'head') return <h3 {...line}>{body}</h3>;
-  if (!href) return <p {...line}>{body}</p>;
-  const external = href.startsWith('https://');
+  return { quiet: fill(QUIET, 0), attacks: fill(ATTACKS, 2.7) };
+}
+
+/** An attack's events over time, above some background activity. */
+function Trace({ marks, seed }: { marks: readonly number[]; seed: number }) {
   return (
-    <p {...line}>
-      {external ? (
-        <a href={href} target="_blank" rel="noopener noreferrer external">
-          {body}
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      ) : (
-        <Link href={href}>{body}</Link>
-      )}
-    </p>
+    <svg viewBox="0 0 1000 92" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        className="sg-bg"
+        d={Array.from({ length: 90 }, (_, i) => `M${Math.floor(hash(i + seed * 97) * 1000)} 92v-${(6 + hash(i * 3) * 14).toFixed(1)}`).join('')}
+      />
+      <path className="sg-hit" d={marks.map((x) => `M${(x * 10).toFixed(1)} 92v-78`).join('')} />
+    </svg>
   );
 }
 
 export default function HomePage() {
   return (
-    <div className="hx">
+    <div className="sg">
       <noscript>
-        <style>{'.hx-js { display: none !important; }'}</style>
+        <style>{'.sg-js, .sg-strip { display: none !important; } .sg-hero { height: auto !important; min-height: 60svh; }'}</style>
       </noscript>
 
-      <section className="hx-hero">
-        <div className="hx-hero__text">
-          <HexName name={SITE.name} />
-          <p className="hx-intro">
-            SOC analyst by job, pentester by passion. That&apos;s my name in {bytesOf(SITE.name).length + 1}{' '}
-            bytes, null terminator included. The rest of me is below, at its real offsets.
+      <SignalBand signals={SIGNALS} start={0.365}>
+        <h1>Most of it is noise. Tune in.</h1>
+        <p>
+          I&apos;m {SITE.name}, a SOC analyst by job and a pentester by passion. Both come down to finding the few
+          signals that matter. {count(SIGNALS.length)} are on this band.
+        </p>
+      </SignalBand>
+
+      <section className="sg-me" id="about" data-spy="">
+        <SignalPortrait alt={`Illustrated portrait of ${SITE.name} holding a mug`} />
+        <div>
+          <h2>I listen for a living.</h2>
+          <p>
+            I&apos;m 23. I work as a SOC analyst, and penetration testing is my passion outside the job, Active
+            Directory mostly. I break things in the lab, then write up exactly how, with the dead ends still in.
           </p>
-          <div className="hx-actions">
-            <Link href="#data" className="hx-btn">
-              Read the struct
-            </Link>
-            <Link href="/handshake/" className="hx-link">
-              Contact me
-            </Link>
-          </div>
+          <p>
+            Where I can, I publish the detection next to the attack, because I go back afterwards and ask what would
+            have caught me.
+          </p>
+          <Link href="/whoami/" className="sg-in">
+            More about me
+          </Link>
         </div>
-        <HexPortrait alt={`Illustrated portrait of ${SITE.name} holding a mug`} />
       </section>
 
-      <div className="hx-toc">
-        <table>
-          <caption className="sr-only">Sections of this page</caption>
-          <thead>
-            <tr>
-              <th scope="col">Section</th>
-              <th scope="col">Offset</th>
-              <th scope="col">Bytes</th>
-              <th scope="col">What&apos;s in it</th>
-            </tr>
-          </thead>
-          <tbody>
-            {LAYOUT.map((s) => (
-              <tr key={s.id}>
-                <td>
-                  <Link href={`#${s.id}`}>.{s.id}</Link>
-                </td>
-                <td>{hex(s.start, 8)}</td>
-                <td>{s.size.toLocaleString('en')}</td>
-                <td>{s.about}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="sg-net">
+        {SITES.map((s) => (
+          // The id is not on the link: Next focuses the target of a jump, and focusing a link stops the scroll short.
+          <div key={s.id} id={s.id} data-spy="">
+            <a href={s.href} target="_blank" rel="noopener noreferrer external">
+              <h2>{s.title}</h2>
+              <p>{s.body}</p>
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </div>
+        ))}
       </div>
 
-      <div className="hx-wrap">
-        <div id="hx-lines">
-          {LAYOUT.map((s) => (
-            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
-              <p className="hx-sect" aria-hidden="true">
-                .{s.id}
-              </p>
-              <h2 id={`${s.id}-title`}>{s.title}</h2>
-              {s.id === 'data' ? <HexStruct fields={STRUCT} /> : null}
-              {s.lines.map((line) => (
-                <DumpLine key={line.offset} {...line} />
-              ))}
-            </section>
+      <section className="sg-sq" id="squelch" data-spy="">
+        <h2>Every detection rule is a slider</h2>
+        <p>
+          Here are {QUIET.toLocaleString('en')} harmless events in black and {ATTACKS} attacks in red, scored by how odd
+          they look. Set the bar low and you drown in false alarms. Set it high and the quiet attack walks past.
+          <span className="sg-js"> Move it and see.</span>
+        </p>
+        <Threshold {...scores()} />
+        <p>The scores are simulated. The trade-off is the real one.</p>
+      </section>
+
+      <section className="sg-sides" id="work" data-spy="">
+        <h2>What each attack sounds like</h2>
+        <ol>
+          {BOTH_SIDES.map((s, i) => (
+            <li key={s.attack}>
+              <div>
+                <h3>{s.attack}</h3>
+                <p className="sg-src">
+                  <a href={attackUrl(s.technique)} target="_blank" rel="noopener noreferrer external">
+                    {s.technique}
+                    <span className="sr-only"> on MITRE ATT&amp;CK (opens in a new tab)</span>
+                  </a>
+                  <span>{s.source}</span>
+                </p>
+                <p>{s.evidence}</p>
+              </div>
+              <Trace marks={s.marks} seed={i + 1} />
+            </li>
           ))}
-        </div>
-        <HexInspector />
-      </div>
+        </ol>
+        <p>Red marks are the attack&apos;s events over time, drawn to show the shape. They are not captured data.</p>
+      </section>
 
-      <div className="hx-end">
-        <section>
-          <h2>{LEFTOVER.split(' ').length} bytes left over</h2>
-          <p>
-            Single-byte XOR. The plaintext starts with <code>{'ZPX{'}</code> and closes with a brace. Mail me what it
-            says.
-          </p>
-          <pre>{LEFTOVER}</pre>
-          <div className="hx-actions">
-            <CopyButton value={LEFTOVER}>Copy the bytes</CopyButton>
-          </div>
-        </section>
-        <section>
-          <h2>{CONTACT_ADDRESS}</h2>
-          <p>
-            {SERVICES_OPEN
-              ? "I'm taking penetration testing work. Tell me what you're trying to solve."
-              : 'Talks, collaboration, research. Or the flag.'}
-          </p>
-          <div className="hx-actions">
-            <Link href="/handshake/" className="hx-btn">
-              Contact me
-            </Link>
-            <CopyButton value={CONTACT_ADDRESS}>Copy the address</CopyButton>
-          </div>
-        </section>
-      </div>
+      <section className="sg-caps" id="caps" data-spy="">
+        <h2>What I work on</h2>
+        <ol>
+          {CAPABILITIES.map((c) => (
+            <li key={c.title}>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+              <ul>
+                {c.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="sg-tools" id="tools" data-spy="">
+        <h2>Tools</h2>
+        <ul>
+          {TOOLS.map((t) => (
+            <li key={t.id}>
+              <Link href={`/arsenal/${t.id}/`}>
+                <h3>{t.name}</h3>
+                <span>
+                  {t.language}, {t.status}
+                </span>
+                <p>{t.tagline}.</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="sg-send" id="contact" data-spy="">
+        <h2>Transmit</h2>
+        <p>
+          {SERVICES_OPEN
+            ? "I'm taking penetration testing work. Tell me what you're trying to solve."
+            : 'Talks, collaboration, research.'}
+        </p>
+        <p className="sg-mail">{CONTACT_ADDRESS}</p>
+        <div className="sg-actions">
+          <Link href="/handshake/" className="sg-btn">
+            Contact me
+          </Link>
+          <CopyButton value={CONTACT_ADDRESS}>Copy the address</CopyButton>
+        </div>
+      </section>
     </div>
   );
 }

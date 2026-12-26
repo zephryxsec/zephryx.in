@@ -9,9 +9,9 @@ The writeups, detection rules and ATT&CK board live on
 started here, and their old addresses still redirect.
 
 I wanted it to actually feel like it belongs to someone who loves breaking into things
-and also has to catch it, so the homepage is a hexdump of itself. Every line sits at its
-real byte offset, pointing at any text shows the bytes behind it, and my portrait is drawn
-with the bytes of its own image file. There's a small XOR puzzle at the end.
+and also has to catch it, so the homepage is a radio waterfall. Most of the band is
+noise, and seven signals on it lead to the parts of the site. Drag or use the slider to
+tune in, with sound if you want it. Everything is in plain text below as well.
 
 ## Why it's built the way it is
 
@@ -29,7 +29,7 @@ nonce, and can flip the whole site into maintenance mode if I need it to.
 
 ## What's actually on it
 
-- **`/`** — the hexdump: section table, byte inspector, puzzle.
+- **`/`** — the waterfall: seven signals to tune to, then each part of the site in plain text.
 - **`/whoami`** — the origin story / skills page.
 - **`/arsenal`** — tools I've released, each with its own page.
 - **`/security`** — my vulnerability disclosure policy, with a proper RFC 9116

@@ -2,7 +2,7 @@
 
 /* ============================================================
    ZEPHRYX — design tokens
-   Dark base, oxidised-red accent, terminal-grade typography.
+   Dark base, muted brick-red accent, terminal-grade typography.
    ============================================================ */
 
 @theme {
@@ -13,10 +13,10 @@
   --color-line: #1c2230;
   --color-line-hot: #3a1520;
 
-  --color-red-blood: #ff2d4b;
-  --color-red-core: #ec1a40;
-  --color-red-deep: #8f0d24;
-  --color-red-ash: #4a0a17;
+  --color-red-blood: #cc5a65;
+  --color-red-core: #b0404c;
+  --color-red-deep: #6b2a35;
+  --color-red-ash: #2c1a22;
 
   --color-ink: #e8ebef;
   --color-ink-dim: #98a1af;
@@ -56,8 +56,8 @@
   /* Accent and status colours are tuned for the dark backdrop and fall to
      1.7-3.4:1 on light surfaces, so the light theme gets AA-passing variants. */
   --color-red-ash: #efd2d8;
-  --color-red-blood: #b01e34;
-  --color-red-core: #cf112d;
+  --color-red-blood: #9c2f3c;
+  --color-red-core: #a63a47;
   --color-signal: #16704d;
   --color-warn: #7a5410;
 }
@@ -88,8 +88,8 @@
   }
 
   ::selection {
-    background: rgba(255, 45, 75, 0.28);
-    color: #fff;
+    background: color-mix(in srgb, var(--color-red-core) 45%, transparent);
+    color: var(--color-ink);
   }
 
   :focus-visible {
@@ -129,6 +129,6 @@
    same gutter. home.css and pages.css build on it.
    ============================================================ */
 
-:root { --hx-g: clamp(20px, 3.5vw, 56px); }
+:root { --page-g: clamp(20px, 3.5vw, 56px); }
 
-.site-bar__in, .site-foot__in { padding-inline: var(--hx-g); }
+.site-bar__in, .site-foot__in { padding-inline: var(--page-g); }
