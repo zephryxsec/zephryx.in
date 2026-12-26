@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import CopyButton from '@/components/CopyButton';
+import PageSignal from '@/components/PageSignal';
 import SignalBand, { type Signal } from '@/components/SignalBand';
-import SignalPortrait from '@/components/SignalPortrait';
 import Threshold from '@/components/Threshold';
 import { getPublicTools } from '@/lib/arsenal';
 import { attackUrl } from '@/lib/attack';
@@ -192,7 +192,17 @@ export default function HomePage() {
       </SignalBand>
 
       <section className="sg-me" id="about" data-spy="">
-        <SignalPortrait alt={`Illustrated portrait of ${SITE.name} holding a mug`} />
+        <div className="sg-pic">
+          <PageSignal kind="carrier" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/whoami/portrait.webp"
+            alt={`Illustrated portrait of ${SITE.name} holding a mug`}
+            width={1000}
+            height={1000}
+            loading="lazy"
+          />
+        </div>
         <div>
           <h2>I listen for a living.</h2>
           <p>

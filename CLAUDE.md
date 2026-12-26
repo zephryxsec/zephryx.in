@@ -95,7 +95,7 @@ git history along with its XOR puzzle.
 - The sound is the soft one the owner chose: low notes and a dull hiss. Sound starts
   only when someone asks. With reduced motion the band starts paused.
 - Every section is server-rendered. Without JavaScript the tuner and the strip
-  (`sg-js`, `sg-strip`) are hidden and the plain portrait is shown.
+  (`sg-js`, `sg-strip`) are hidden.
 - In-page `#hash` links must be `next/link`, not a plain `<a>`. The router ignores
   history entries it didn't create, so Back from another page would do nothing.
 
@@ -109,7 +109,7 @@ sweeps, the error pages have only noise, and `/trace/` sends the visitor's own
 user-agent string as bits. Keep the captions true. It moves for a few seconds and
 then stops, so it needs no pause button. The full waterfall stays on the home page.
 
-- The About picture, `portrait.webp`, is made from `operator.webp` by
+- The picture on the home page and on About, `portrait.webp`, is made from `operator.webp` by
   `scripts/portrait.py`. Change the script and run it again, don't edit the picture.
 - **Show real things, never staged ones.** `ToolProof` prints `run` and `results`
   from `src/lib/arsenal.ts`. Paste real output from a real run, and say when a
