@@ -47,6 +47,8 @@ function key(text: string): number[] {
 
 const CALL = key('CQ CQ DE ZEPHRYX');
 const LISTEN = key('LISTEN');
+/** Notes for the hopping signal, all from one scale so any order sounds fine. */
+const HOPS = [262, 294, 330, 392, 440, 523];
 /** The name in 8-bit ASCII, sent as two tones. */
 const BITS = [...'ZEPHRYX'].flatMap((c) => [...c.charCodeAt(0).toString(2).padStart(8, '0')]).map(Number);
 
@@ -189,37 +191,53 @@ export default function SignalBand({
       mix();
     };
 
+    let running = false;
     /* ---- sound: made here with Web Audio, and only after someone asks for it ---- */
     let audio: { ctx: AudioContext; hiss: GainNode; tone: OscillatorNode; level: GainNode } | null = null;
     const mix = () => {
       if (!audio || audio.ctx.state !== 'running') return;
       const now = audio.ctx.currentTime;
-      const loud = near.kind === 'morse' ? pick(CALL, t / 3) : near.kind === 'quiet' ? pick(LISTEN, t / 4) : 0.8;
-      const pitch: Record<SignalKind, number> = {
-        carrier: 440,
-        fsk: pick(BITS, t / 5) ? 1150 : 850,
-        chirp: 500 + ((t * 1.1) % 46) * 18,
-        wide: 680,
-        hop: 500 + hash(Math.floor(t / 6)) * 900,
-        morse: 680,
-        quiet: 680,
+      // While the picture is paused the sound keeps its own time, so Morse stays Morse.
+      const beat = running ? t : Math.floor(now * 30);
+      const sweep = (beat * 1.1) % 46;
+      /** 1 while the signal is sounding. It dips at each change of note, so nothing clicks. */
+      const on: Record<SignalKind, number> = {
+        carrier: 1,
+        fsk: beat % 5 ? 1 : 0,
+        chirp: sweep < 1.1 ? 0 : 1,
+        wide: beat % 74 < 52 ? 1 : 0,
+        hop: beat % 6 ? 1 : 0,
+        morse: pick(CALL, beat / 3),
+        quiet: pick(LISTEN, beat / 4) * 0.45,
       };
-      audio.hiss.gain.setTargetAtTime(0.05 * (1 - 0.75 * clarity), now, 0.03);
-      audio.level.gain.setTargetAtTime(loud * clarity * 0.05, now, 0.008);
-      audio.tone.frequency.setTargetAtTime(pitch[near.kind], now, 0.004);
+      const pitch: Record<SignalKind, number> = {
+        carrier: 220,
+        fsk: pick(BITS, beat / 5) ? 440 : 330,
+        chirp: 220 + sweep * 6.5,
+        wide: 262,
+        hop: HOPS[Math.floor(hash(Math.floor(beat / 6)) * HOPS.length)],
+        morse: 392,
+        quiet: 392,
+      };
+      audio.hiss.gain.setTargetAtTime(0.154 - 0.106 * clarity, now, 0.05);
+      audio.level.gain.setTargetAtTime(on[near.kind] * clarity * 0.12, now, 0.009);
+      audio.tone.frequency.setTargetAtTime(pitch[near.kind], now + 0.02, 0.004);
     };
     const startAudio = () => {
       const ctx = new AudioContext();
       const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const data = noise.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      // Each sample leans on the one before it, which takes the sharp top off the hiss.
+      for (let i = 0, y = 0; i < data.length; i++) {
+        y = 0.985 * y + 0.015 * (Math.random() * 2 - 1);
+        data[i] = y * 7;
+      }
       const source = ctx.createBufferSource();
       source.buffer = noise;
       source.loop = true;
       const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1400;
-      filter.Q.value = 0.6;
+      filter.type = 'lowpass';
+      filter.frequency.value = 900;
       const hiss = ctx.createGain();
       const tone = ctx.createOscillator();
       const volume = ctx.createGain();
@@ -242,7 +260,7 @@ export default function SignalBand({
     document.addEventListener('visibilitychange', () => void applySound(), on);
 
     /* ---- the loop: about 30 rows a second ---- */
-    let running = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    running = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let last = 0;
     let frames = 0;
     let raf = 0;
@@ -256,6 +274,7 @@ export default function SignalBand({
       mix();
     };
     if (running) raf = requestAnimationFrame(loop);
+    const metronome = window.setInterval(() => { if (!running) mix(); }, 33);
     setPaused(!running);
 
     tuner.current = {
@@ -303,6 +322,7 @@ export default function SignalBand({
       stop.abort();
       offTheme();
       cancelAnimationFrame(raf);
+      clearInterval(metronome);
       shown.disconnect();
       spy.disconnect();
       void audio?.ctx.close();

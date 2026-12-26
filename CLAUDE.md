@@ -92,7 +92,8 @@ git history along with its XOR puzzle.
   leave the SAN out of 4886/4887, and Kerberoasting is not only RC4 any more. Its
   `marks` are a drawing, and the threshold's scores are simulated. The page says
   both, so keep those lines.
-- Sound starts only when someone asks. With reduced motion the band starts paused.
+- The sound is the soft one the owner chose: low notes and a dull hiss. Sound starts
+  only when someone asks. With reduced motion the band starts paused.
 - Every section is server-rendered. Without JavaScript the tuner and the strip
   (`sg-js`, `sg-strip`) are hidden and the plain portrait is shown.
 - In-page `#hash` links must be `next/link`, not a plain `<a>`. The router ignores
