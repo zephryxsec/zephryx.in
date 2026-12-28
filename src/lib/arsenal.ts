@@ -72,7 +72,7 @@ tests/fixtures/missing_falsepositives.yml
     tagline: 'Seven rules for one Active Directory attack chain',
     // The test results come from the pack's README. Change them there first.
     description:
-      'Follows an attacker from the first stolen account to full control of the domain. Each rule lists what can set it off by mistake. Replayed on two public sets of attack recordings, five of the seven fire: DCSync, WMI, remote services, AS-REP Roasting and Pass-the-Hash. Kerberoasting stays quiet when an attacker asks for only a few tickets, and Golden Ticket missed the recorded attack.',
+      'Follows an attacker from the first stolen account to full control of the domain. Each rule lists what can set it off by mistake. Replayed on public attack recordings, every rule fires on at least one recorded attack. Some versions still get past: Kerberoasting with AES tickets, golden tickets made with Rubeus or Impacket, and some remote services and WMI commands.',
     language: 'Sigma',
     tags: ['detection-engineering', 'sigma', 'active-directory'],
     status: 'active',
@@ -84,8 +84,8 @@ tests/fixtures/missing_falsepositives.yml
       ['Remote Service Creation', 'T1021.002', 'Fires on PsExec and SMBexec, misses some services with made-up names'],
       ['AS-REP Roasting', 'T1558.004', 'Fires on the recorded attack'],
       ['Pass-the-Hash', 'T1550.002', 'Noisy: 76 alerts from 21 recordings, only one labelled pass-the-hash'],
-      ['Kerberoasting', 'T1558.003', 'No alert. The recorded attacker asked for 1 ticket, the rule waits for 8'],
-      ['Golden Ticket', 'T1558.001', 'Missed. The recorded tickets use AES, the rule looks for RC4'],
+      ['Kerberoasting', 'T1558.003', 'Fires on both recorded attacks: 1 ticket gives a medium alert, 5 services in 5 minutes a high one. Misses AES tickets'],
+      ['Golden Ticket', 'T1558.001', 'Fires on all 8 requests in the one recording found, because the domain name is in small letters. Misses tickets from Rubeus and Impacket'],
     ],
   },
 ];
